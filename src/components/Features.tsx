@@ -74,6 +74,7 @@ export default function Features({ clipboard, folder }: { clipboard?: Picture; f
         badge={<Mark soon>Скоро</Mark>}
         description="Ваши команды из приложения «Команды» — прямо в поиске Lumen."
         className="lg:col-span-1"
+        background={<ShortcutRows />}
       />
     </BentoGrid>
   );
@@ -91,6 +92,19 @@ function FileRows() {
           <span className="min-w-0 leading-tight"><span className="block truncate">{name}</span><span className="block text-xs text-muted-foreground">{folder}</span></span>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** A shortcut found by the search, drawn: the name is made up for the picture. */
+function ShortcutRows() {
+  return (
+    <div className="absolute inset-x-5 top-5 space-y-1.5 opacity-70" aria-hidden>
+      <div className="glass flex h-9 items-center rounded-full px-3.5 font-mono text-sm">сжать</div>
+      <div className="flex items-center gap-2.5 rounded-xl bg-accent px-3 py-2 text-sm">
+        <span className="size-6 shrink-0 rounded-md bg-gradient-to-br from-rose-400 to-orange-500" />
+        <span className="truncate">Сжать PDF</span>
+      </div>
     </div>
   );
 }
