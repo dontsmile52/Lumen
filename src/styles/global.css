@@ -119,6 +119,26 @@
     box-shadow: 0 1px 0 var(--border);
   }
   .section { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  /* Long legal text: a readable measure, numbered clauses as plain paragraphs. */
+  .legal { max-width: 68ch; font-size: 1rem; line-height: 1.7; }
+  .legal h2 { font-family: var(--font-sans); font-size: 1.25rem; font-weight: 600; letter-spacing: 0; margin: 2.5rem 0 0.75rem; scroll-margin-top: 5rem; }
+  .legal p, .legal ul, .legal table { margin-top: 0.75rem; }
+  .legal p, .legal li, .legal td { color: var(--muted-foreground); }
+  .legal b, .legal strong, .legal th { color: var(--foreground); font-weight: 600; }
+  .legal ul { list-style: disc; padding-left: 1.25rem; }
+  .legal li + li { margin-top: 0.35rem; }
+  .legal a { color: var(--brand-text); text-decoration: underline; text-underline-offset: 4px; }
+  .legal table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+  .legal th, .legal td { border-top: 1px solid var(--border); padding: 0.75rem 0.75rem 0.75rem 0; text-align: left; vertical-align: top; }
+  /* A wide table on a phone: each row becomes a block, its cells one under another. */
+  @media (max-width: 40rem) {
+    .legal table.stack thead { @apply sr-only; }
+    .legal table.stack tr { display: block; border-top: 1px solid var(--border); padding: 0.75rem 0; }
+    .legal table.stack td { display: block; border: 0; padding: 0.15rem 0; }
+  }
+  /* What the draft still lacks: a detail to fill in or a statement to check. */
+  .legal mark { background: var(--accent); color: var(--accent-foreground); border-radius: 0.3rem; padding: 0.05rem 0.3rem; }
+  .draft-note { border: 1px dashed var(--primary); background: var(--accent); border-radius: 1rem; padding: 1rem 1.25rem; color: var(--foreground); }
 }
 
 /* Lumik blinks now and then; asleep he only breathes. */
