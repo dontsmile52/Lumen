@@ -1,6 +1,6 @@
 # Lumen — сайт
 
-Сайт [lumen.shusti.ru](https://lumen.shusti.ru): Astro 5 (статическая сборка), React-острова, Tailwind CSS 4, shadcn/ui, Motion.
+Сайт [lumen.shusti.ru](https://lumen.shusti.ru): Astro 5 (статическая сборка), Tailwind CSS 4, Lenis (плавная прокрутка главной); без UI-фреймворков.
 Здесь только сайт; DMG выкладываются в Releases этого репозитория, `appcast.xml` для обновлений Lumen лежит в корне сайта.
 
 ```bash

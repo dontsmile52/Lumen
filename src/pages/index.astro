@@ -6,8 +6,7 @@ import Lumik from '../components/Lumik.astro';
 import Shot from '../components/Shot.astro';
 import NotchCloseup from '../components/NotchCloseup.astro';
 import { SITE } from '../config';
-import { buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import Button from '../components/Button.astro';
 
 // Screenshots of Lumen on test data (scripts in the app repository, never the owner's own files).
 // Each is optional: until it exists, its place shows a placeholder naming the file that goes there.
@@ -20,7 +19,7 @@ const heroVideo = Object.values(videos)[0];
 const heroPoster = shot('launcher');
 const posterUrl = heroPoster && (await getImage({ src: heroPoster, width: 1600, format: 'webp' })).src;
 
-const download = cn(buttonVariants({ size: 'pill' }), 'px-8 shadow-[0_10px_30px_-10px_var(--glow)]');
+const download = 'px-8 shadow-[0_10px_30px_-10px_var(--glow)]';
 
 // Icons: Lucide (ISC), inlined so the page carries no icon library.
 const features = [
@@ -73,7 +72,7 @@ const faq = [
         Lumen — все приложения на одном экране, история буфера обмена и Люмик в чёлке. Один хоткей — и всё под рукой.
       </p>
       <div class="mt-9 flex flex-col items-center gap-3">
-        <a href={SITE.download} data-goal="download_click" class={download}>Скачать для macOS</a>
+        <Button href={SITE.download} data-goal="download_click" class={download}>Скачать для macOS</Button>
         <p class="text-sm text-muted-foreground">macOS 26 Tahoe · до версии 1.0 Pro бесплатно</p>
       </div>
     </div>
@@ -185,7 +184,7 @@ const faq = [
     <div id="plan-note" class="plan-thanks" role="status" aria-live="polite" hidden>
       <p class="font-semibold text-foreground">Сейчас Pro бесплатно</p>
       <p class="mt-1">До версии 1.0 все функции Pro открыты всем. Скачайте Lumen — платить ничего не нужно.</p>
-      <a href={SITE.download} data-goal="download_click" class={cn(buttonVariants({ size: 'pill-sm' }), 'mt-4')}>Скачать для macOS</a>
+      <Button href={SITE.download} data-goal="download_click" size="pill-sm" class="mt-4">Скачать для macOS</Button>
     </div>
   </section>
 
@@ -217,7 +216,7 @@ const faq = [
       <Lumik id="final-lumik" size={72} class="lumik-float mx-auto drop-shadow-[0_10px_24px_var(--glow)]" />
       <h2 class="block-title mt-6">Люмик уже ждёт в&nbsp;чёлке</h2>
       <p class="lead mx-auto mt-4 max-w-xl">macOS 26 Tahoe и новее, Apple Silicon и Intel. До версии 1.0 — всё бесплатно.</p>
-      <a href={SITE.download} data-goal="download_click" class={cn(download, 'mt-9')}>Скачать для macOS</a>
+      <Button href={SITE.download} data-goal="download_click" class={`${download} mt-9`}>Скачать для macOS</Button>
       <p class="mt-4 text-sm text-muted-foreground"><a class="underline underline-offset-4 hover:text-foreground" href="/install">Как открыть при первом запуске</a></p>
     </div>
   </section>
