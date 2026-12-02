@@ -12,8 +12,8 @@ const shot = (name: string) => (shots[`../assets/shots/install-${name}.png`] ?? 
 const sizes = '(min-width: 768px) 640px, 100vw';
 const link = 'text-brand underline underline-offset-4';
 ---
-<Base title="Как открыть Lumen при первом запуске — Lumen" description="Пошаговая инструкция для macOS 26 Tahoe: как открыть Lumen, если система пишет, что не может проверить приложение, и как выдать разрешение «Универсальный доступ».">
-  <Prose title="Как открыть Lumen при первом запуске" lead="Lumen пока подписан нашим собственным сертификатом, а не сертификатом Apple Developer ID. Поэтому при первом запуске macOS 26 Tahoe блокирует его, и в окне блокировки нет кнопки «Открыть» — она спрятана в Системных настройках. Это делается один раз и занимает пару минут.">
+<Base title="Как открыть Lumen при первом запуске — Lumen" description="Пошаговая инструкция для macOS 26 Tahoe: как установить и открыть Lumen и как выдать разрешение «Универсальный доступ».">
+  <Prose title="Как открыть Lumen при первом запуске" lead="Lumen подписан сертификатом Apple Developer ID и проверен Apple, поэтому открывается обычным двойным щелчком. macOS только один раз спросит, точно ли открыть программу из интернета. Потом остаётся выдать одно разрешение — пара минут.">
     <nav aria-label="На этой странице" class="mb-10 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
       <a class={link} href="#open">1. Открыть Lumen</a>
       <a class={link} href="#accessibility">2. Выдать «Универсальный доступ»</a>
@@ -24,28 +24,13 @@ const link = 'text-brand underline underline-offset-4';
     <ol class="grid gap-5 [counter-reset:step]">
       <li class="install-step">
         <h3>Установите Lumen</h3>
-        <p>Откройте скачанный файл <b>Lumen.dmg</b> и перетащите значок Lumen на папку <b>Applications</b> («Программы») в том же окне. Нет файла? <a class={link} href={SITE.download} data-goal="download_click">Скачать Lumen</a>.</p>
-        <Shot src={shot('dmg')} alt="Окно Lumen.dmg: значок Lumen и папка Applications" todo="install-dmg.png — открытое окно Lumen.dmg со значком Lumen и папкой Applications" ratio="16 / 10" sizes={sizes} />
+        <p>Откройте скачанный файл <b>Lumen.dmg</b> и перетащите значок Lumen по стрелке на папку <b>Applications</b> («Программы») в том же окне. Нет файла? <a class={link} href={SITE.download} data-goal="download_click">Скачать Lumen</a>.</p>
+        <Shot src={shot('dmg')} alt="Окно Lumen.dmg: значок Lumen, стрелка и папка Applications" todo="install-dmg.png — окно Lumen.dmg версии 0.8.6: значок Lumen, стрелка к папке Applications, «created by SHUSTI» в углу" ratio="16 / 10" sizes={sizes} />
       </li>
       <li class="install-step">
-        <h3>Откройте Lumen и нажмите «Готово»</h3>
-        <p>Откройте папку «Программы» и дважды щёлкните Lumen. macOS покажет окно о том, что не может проверить приложение. Кнопки «Открыть» в нём нет — так задумано в macOS 26. Нажмите <b>«Готово»</b>, а не «Переместить в Корзину».</p>
-        <Shot src={shot('blocked')} alt="Окно macOS «Программа „Lumen“ не открыта» с кнопками «Готово» и «Переместить в Корзину»" todo="install-blocked.png — окно блокировки при первом запуске Lumen, видны обе кнопки и то, что «Открыть» нет" ratio="4 / 3" sizes={sizes} class="max-w-md" />
-      </li>
-      <li class="install-step">
-        <h3>Откройте «Конфиденциальность и безопасность»</h3>
-        <p>Меню Apple в левом верхнем углу экрана → <b>Системные настройки…</b> → в списке слева <b>Конфиденциальность и безопасность</b>.</p>
-      </li>
-      <li class="install-step">
-        <h3>Нажмите «Всё равно открыть»</h3>
-        <p>Прокрутите страницу вниз до раздела <b>«Безопасность»</b>. Там будет строка о том, что Lumen заблокирован. Нажмите рядом с ней <b>«Всё равно открыть»</b>.</p>
-        <Shot src={shot('open-anyway')} alt="Системные настройки, «Конфиденциальность и безопасность»: строка о блокировке Lumen и кнопка «Всё равно открыть»" todo="install-open-anyway.png — раздел «Безопасность» внизу страницы «Конфиденциальность и безопасность» со строкой про Lumen и кнопкой «Всё равно открыть»" ratio="16 / 10" sizes={sizes} />
-        <p class="text-sm text-muted-foreground">Кнопка появляется только после попытки открыть Lumen (шаг 2) и держится около часа. Если её нет — повторите шаг 2 и вернитесь сюда.</p>
-      </li>
-      <li class="install-step">
-        <h3>Подтвердите</h3>
-        <p>Введите пароль от Mac или приложите палец к Touch ID, затем в новом окне ещё раз нажмите <b>«Всё равно открыть»</b>.</p>
-        <Shot src={shot('confirm')} alt="Окно macOS с подтверждением: кнопка «Всё равно открыть»" todo="install-confirm.png — окно подтверждения после пароля или Touch ID с кнопкой «Всё равно открыть»" ratio="4 / 3" sizes={sizes} class="max-w-md" />
+        <h3>Откройте Lumen</h3>
+        <p>Откройте папку «Программы» и дважды щёлкните Lumen. macOS спросит, действительно ли открыть программу, загруженную из интернета, — нажмите <b>«Открыть»</b>. Этот вопрос macOS задаёт один раз про любую программу не из App Store.</p>
+        <Shot src={shot('first-open')} alt="Окно macOS: «Lumen» — это программа, загруженная из интернета, с кнопкой «Открыть»" todo="install-first-open.png — вопрос macOS при первом запуске нотаризованного Lumen 0.8.6 с кнопками «Открыть» и «Отменить»" ratio="4 / 3" sizes={sizes} class="max-w-md" />
       </li>
       <li class="install-step">
         <h3>Lumen открыт</h3>
@@ -76,8 +61,8 @@ const link = 'text-brand underline underline-offset-4';
     <h2 id="trouble" class="part">Если не получилось</h2>
     <dl class="divide-y divide-border border-y border-border">
       <div class="py-5">
-        <dt class="font-semibold">Нет кнопки «Всё равно открыть»</dt>
-        <dd class="mt-1 text-muted-foreground">Она появляется только после попытки открыть Lumen и пропадает примерно через час. Дважды щёлкните Lumen в «Программах», нажмите «Готово» и сразу откройте «Конфиденциальность и безопасность».</dd>
+        <dt class="font-semibold">macOS пишет, что не может проверить Lumen, и не даёт открыть</dt>
+        <dd class="mt-1 text-muted-foreground">Так бывает только с Lumen 0.8.5 и старше: тогда он ещё не был подписан сертификатом Apple. <a class={link} href={SITE.download} data-goal="download_click">Скачайте свежую версию</a> и замените ею старую в «Программах».</dd>
       </div>
       <div class="py-5">
         <dt class="font-semibold">После обновления Lumen перестал вставлять по Enter</dt>
@@ -91,8 +76,8 @@ const link = 'text-brand underline underline-offset-4';
     </dl>
 
     <section class="mt-10 rounded-2xl border border-primary/40 bg-accent p-6">
-      <h2 class="text-lg font-semibold" style="font-family: var(--font-sans)">Почему так</h2>
-      <p class="mt-2 text-muted-foreground">Без вопросов macOS открывает только приложения, подписанные сертификатом Apple Developer ID и проверенные Apple. У Lumen пока свой сертификат: подпись настоящая и одна и та же от версии к версии, но macOS один раз спрашивает, доверяете ли вы разработчику.</p>
+      <h2 class="text-lg font-semibold" style="font-family: var(--font-sans)">Почему Lumen нет в App Store</h2>
+      <p class="mt-2 text-muted-foreground">Lumen работает поверх всех окон, понимает жесты трекпада и вставляет запись из буфера по Enter — приложениям из App Store так нельзя. Поэтому он скачивается с сайта, но подписан сертификатом Apple Developer ID и проверен Apple: macOS знает, кто его сделал, и что он не изменён.</p>
     </section>
   </Prose>
 </Base>
