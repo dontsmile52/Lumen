@@ -1,8 +1,7 @@
 ---
 import Lumik from './Lumik.astro';
 import { SITE } from '../config';
-import { buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import Button from './Button.astro';
 import appIcon from '../assets/app-icon.svg?raw';
 
 interface Props { home: boolean }
@@ -36,11 +35,7 @@ const icon = appIcon.replace('width="1024" height="1024"', 'width="28" height="2
           <li><a href={link.href} class="rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground">{link.label}</a></li>
         ))}
       </ul>
-      <a
-        href={SITE.download}
-        data-goal="download_click"
-        class={cn(buttonVariants({ size: 'pill-xs' }), 'ml-2 shadow-[0_6px_20px_-6px_var(--glow)]')}
-      >Скачать</a>
+      <Button href={SITE.download} data-goal="download_click" size="pill-xs" class="ml-2 shadow-[0_6px_20px_-6px_var(--glow)]">Скачать</Button>
     </div>
   </nav>
 </header>

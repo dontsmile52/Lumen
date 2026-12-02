@@ -1,65 +1,95 @@
 ---
+import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import Prose from '../components/Prose.astro';
+import Shot from '../components/Shot.astro';
 import { SITE } from '../config';
-import lumik from '../assets/lumik.svg?url';
 
-const button = 'rounded-lg bg-secondary px-3 py-1.5 font-medium';
-const pressed = 'rounded-lg bg-[#0064d2] px-3 py-1.5 font-medium text-white outline-3 outline-offset-2 outline-primary';
+// Screenshots of macOS 26 for this page: src/assets/shots/install-<name>.png (or .jpg). Until a file exists its place
+// shows a labelled placeholder that says which screenshot goes there (the list is in docs/agents/web.md).
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/install-*.{png,jpg}', { eager: true });
+const shot = (name: string) => (shots[`../assets/shots/install-${name}.png`] ?? shots[`../assets/shots/install-${name}.jpg`])?.default;
+const sizes = '(min-width: 768px) 640px, 100vw';
+const link = 'text-brand underline underline-offset-4';
 ---
-<Base title="Как открыть Lumen при первом запуске — Lumen" description="Пошаговая инструкция: как открыть Lumen на macOS 26 Tahoe, если система пишет, что не может проверить приложение.">
-  <Prose title="Как открыть Lumen при первом запуске" lead="Lumen пока подписан нашим собственным сертификатом, а не сертификатом Apple, поэтому при первом запуске macOS 26 Tahoe спросит, доверяете ли вы ему. Это нужно сделать один раз — дальше Lumen открывается как обычно и обновляется сам.">
+<Base title="Как открыть Lumen при первом запуске — Lumen" description="Пошаговая инструкция для macOS 26 Tahoe: как установить и открыть Lumen и как выдать разрешение «Универсальный доступ».">
+  <Prose title="Как открыть Lumen при первом запуске" lead="Lumen подписан сертификатом Apple Developer ID и проверен Apple, поэтому открывается обычным двойным щелчком. macOS только один раз спросит, точно ли открыть программу из интернета. Потом остаётся выдать одно разрешение — пара минут.">
+    <nav aria-label="На этой странице" class="mb-10 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+      <a class={link} href="#open">1. Открыть Lumen</a>
+      <a class={link} href="#accessibility">2. Выдать «Универсальный доступ»</a>
+      <a class={link} href="#trouble">Если не получилось</a>
+    </nav>
+
+    <h2 id="open" class="part">Открыть Lumen</h2>
     <ol class="grid gap-5 [counter-reset:step]">
       <li class="install-step">
-        <h2>Установите Lumen</h2>
-        <p>Откройте скачанный файл <b>Lumen.dmg</b> и перетащите значок Lumen на папку <b>Applications</b> («Программы») в том же окне. Нет файла? <a class="text-brand underline underline-offset-4" href={SITE.download} data-goal="download_click">Скачать Lumen</a>.</p>
+        <h3>Установите Lumen</h3>
+        <p>Откройте скачанный файл <b>Lumen.dmg</b> и перетащите значок Lumen по стрелке на папку <b>Applications</b> («Программы») в том же окне. Нет файла? <a class={link} href={SITE.download} data-goal="download_click">Скачать Lumen</a>.</p>
+        <Shot src={shot('dmg')} alt="Окно Lumen.dmg: значок Lumen, стрелка и папка Applications" todo="install-dmg.png — окно Lumen.dmg версии 0.8.6: значок Lumen, стрелка к папке Applications, «created by SHUSTI» в углу" ratio="16 / 10" sizes={sizes} />
       </li>
       <li class="install-step">
-        <h2>Откройте Lumen и нажмите «Готово»</h2>
-        <p>Откройте папку «Программы» и дважды щёлкните Lumen. macOS покажет окно о том, что не может проверить приложение. Нажмите <b>«Готово»</b> — не «Переместить в Корзину».</p>
-        <div class="mock text-center" role="img" aria-label="Окно macOS: программа «Lumen» не открыта. Кнопки «Готово» и «Переместить в Корзину».">
-          <img src={lumik} alt="" width="56" height="56" class="mx-auto mb-2" />
-          <strong class="block">Программа «Lumen» не открыта</strong>
-          <span class="mt-1 block text-muted-foreground">Apple не удалось подтвердить, что «Lumen» не содержит вредоносного ПО.</span>
-          <span class="mt-4 grid gap-2"><span class={pressed}>Готово</span><span class={button}>Переместить в Корзину</span></span>
-        </div>
+        <h3>Откройте Lumen</h3>
+        <p>Откройте папку «Программы» и дважды щёлкните Lumen. macOS спросит, действительно ли открыть программу, загруженную из интернета, — нажмите <b>«Открыть»</b>. Этот вопрос macOS задаёт один раз про любую программу не из App Store.</p>
+        <Shot src={shot('first-open')} alt="Окно macOS: «Lumen» — это программа, загруженная из интернета, с кнопкой «Открыть»" todo="install-first-open.png — вопрос macOS при первом запуске нотаризованного Lumen 0.8.6 с кнопками «Открыть» и «Отменить»" ratio="4 / 3" sizes={sizes} class="max-w-md" />
       </li>
       <li class="install-step">
-        <h2>Откройте «Конфиденциальность и безопасность»</h2>
-        <p>Меню Apple в левом верхнем углу экрана → <b>Системные настройки…</b> → <b>Конфиденциальность и безопасность</b>.</p>
-      </li>
-      <li class="install-step">
-        <h2>Нажмите «Всё равно открыть»</h2>
-        <p>Прокрутите страницу вниз до раздела <b>«Безопасность»</b>. Там будет строка о том, что Lumen заблокирован. Нажмите рядом с ней <b>«Всё равно открыть»</b>.</p>
-        <div class="mock" role="img" aria-label="Раздел «Безопасность» в Системных настройках: строка о блокировке Lumen и кнопка «Всё равно открыть».">
-          <span class="mb-3 block text-xs font-semibold tracking-wider text-muted-foreground uppercase">Безопасность</span>
-          <span class="flex flex-wrap items-center justify-between gap-3"><span class="flex-[1_1_14rem]">Программа «Lumen» заблокирована, так как её разработчик не подтверждён.</span><span class={pressed}>Всё равно открыть</span></span>
-        </div>
-        <p class="text-sm text-muted-foreground">Кнопка появляется только после попытки открыть Lumen (шаг 2) и держится около часа. Если её нет — повторите шаг 2.</p>
-      </li>
-      <li class="install-step">
-        <h2>Подтвердите</h2>
-        <p>Введите пароль от Mac или приложите палец к Touch ID, затем в новом окне ещё раз нажмите <b>«Всё равно открыть»</b>.</p>
-      </li>
-      <li class="install-step">
-        <h2>Готово</h2>
+        <h3>Lumen открыт</h3>
         <p>Lumen запустится, и Люмик вылетит из чёлки, чтобы всё показать. Больше ничего подтверждать не нужно: обновления Lumen скачивает и ставит сам.</p>
       </li>
     </ol>
+
+    <h2 id="accessibility" class="part">Выдать «Универсальный доступ»</h2>
+    <p class="mb-5 text-muted-foreground">Это разрешение нужно для одного: чтобы запись из истории буфера обмена по Enter сразу вставлялась туда, где вы печатаете. Lumen использует его только чтобы нажать ⌘V за вас. Без разрешения всё остальное работает, а запись просто копируется — нажмите ⌘V сами.</p>
+    <ol class="grid gap-5 [counter-reset:step]">
+      <li class="install-step">
+        <h3>Вставьте что-нибудь из истории буфера</h3>
+        <p>Нажмите <kbd class="kbd">⌘</kbd> <kbd class="kbd">⇧</kbd> <kbd class="kbd">V</kbd>, выберите запись и нажмите Enter. В первый раз Lumen объяснит, зачем ему разрешение, и предложит открыть нужный раздел Системных настроек.</p>
+        <Shot src={shot('ax-ask')} alt="Панель буфера обмена Lumen с просьбой выдать «Универсальный доступ»" todo="install-ax-ask.png — панель буфера Lumen с объяснением про «Универсальный доступ» при первой вставке (на тестовой истории буфера)" ratio="16 / 10" sizes={sizes} />
+      </li>
+      <li class="install-step">
+        <h3>Включите Lumen в списке</h3>
+        <p>Если раздел не открылся сам: <b>Системные настройки</b> → <b>Конфиденциальность и безопасность</b> → <b>Универсальный доступ</b>. Включите переключатель напротив Lumen и подтвердите паролем или Touch ID.</p>
+        <Shot src={shot('ax-list')} alt="Системные настройки, «Универсальный доступ»: Lumen в списке, переключатель включён" todo="install-ax-list.png — «Конфиденциальность и безопасность» → «Универсальный доступ», Lumen в списке с включённым переключателем; другие приложения в списке скрыть или размыть" ratio="16 / 10" sizes={sizes} />
+        <p class="text-sm text-muted-foreground">Lumen нет в списке? Нажмите «+» под списком, выберите Lumen в папке «Программы» и нажмите «Открыть».</p>
+      </li>
+      <li class="install-step">
+        <h3>Вернитесь в Lumen</h3>
+        <p>Снова нажмите <kbd class="kbd">⌘</kbd> <kbd class="kbd">⇧</kbd> <kbd class="kbd">V</kbd> и Enter на записи — теперь она вставится сама.</p>
+      </li>
+    </ol>
+
+    <h2 id="trouble" class="part">Если не получилось</h2>
+    <dl class="divide-y divide-border border-y border-border">
+      <div class="py-5">
+        <dt class="font-semibold">macOS пишет, что не может проверить Lumen, и не даёт открыть</dt>
+        <dd class="mt-1 text-muted-foreground">Так бывает только с Lumen 0.8.5 и старше: тогда он ещё не был подписан сертификатом Apple. <a class={link} href={SITE.download} data-goal="download_click">Скачайте свежую версию</a> и замените ею старую в «Программах».</dd>
+      </div>
+      <div class="py-5">
+        <dt class="font-semibold">После обновления Lumen перестал вставлять по Enter</dt>
+        <dd class="mt-1 text-muted-foreground">macOS может посчитать обновлённый Lumen другим приложением: в списке он включён, но разрешение не действует. Откройте «Универсальный доступ», выделите Lumen, удалите его кнопкой «−» и добавьте заново кнопкой «+». Lumen сам покажет эту подсказку, когда заметит, что разрешение пропало.</dd>
+        <dd class="mt-4"><Shot src={shot('ax-readd')} alt="Кнопки «+» и «−» под списком «Универсальный доступ»" todo="install-ax-readd.png — тот же список «Универсальный доступ», Lumen выделен, видны кнопки «+» и «−» под списком" ratio="16 / 10" sizes={sizes} /></dd>
+      </div>
+      <div class="py-5">
+        <dt class="font-semibold">Что-то ещё</dt>
+        <dd class="mt-1 text-muted-foreground">Напишите в Telegram <a class={link} href={SITE.telegram}>{SITE.telegramName}</a> — поможем.</dd>
+      </div>
+    </dl>
+
     <section class="mt-10 rounded-2xl border border-primary/40 bg-accent p-6">
-      <h2 class="text-lg font-semibold" style="font-family: var(--font-sans)">Почему так</h2>
-      <p class="mt-2 text-muted-foreground">Apple проверяет приложения, подписанные сертификатом Apple Developer. У Lumen пока свой сертификат: подпись стабильная, и разрешения вроде «Универсального доступа» не слетают при обновлениях, но macOS один раз спрашивает, доверяете ли вы разработчику.</p>
-      <p class="mt-2 text-muted-foreground">Не получается? Напишите в Telegram <a class="text-brand underline underline-offset-4" href={SITE.telegram}>{SITE.telegramName}</a> — поможем.</p>
+      <h2 class="text-lg font-semibold" style="font-family: var(--font-sans)">Почему Lumen нет в App Store</h2>
+      <p class="mt-2 text-muted-foreground">Lumen работает поверх всех окон, понимает жесты трекпада и вставляет запись из буфера по Enter — приложениям из App Store так нельзя. Поэтому он скачивается с сайта, но подписан сертификатом Apple Developer ID и проверен Apple: macOS знает, кто его сделал, и что он не изменён.</p>
     </section>
   </Prose>
 </Base>
 
 <style>
+  .part { font-size: 1.5rem; font-weight: 700; margin: 3rem 0 1.25rem; scroll-margin-top: 5rem; }
+  .part:first-of-type { margin-top: 0; }
   .install-step { counter-increment: step; position: relative; border: 1px solid var(--border); background: var(--card); border-radius: 1.25rem; padding: 1.4rem 1.4rem 1.4rem 4.5rem; }
   .install-step::before { content: counter(step); position: absolute; left: 1.25rem; top: 1.25rem; width: 2.1rem; height: 2.1rem; border-radius: 999px; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); font-weight: 700; }
-  .install-step h2 { font-family: var(--font-sans); font-size: 1.15rem; font-weight: 600; margin-bottom: 0.4rem; }
-  .install-step p + * { margin-top: 0.75rem; }
-  .mock { display: block; max-width: 26rem; margin-top: 1rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--popover); padding: 1.1rem; font-size: 0.9rem; box-shadow: var(--shadow-soft); }
+  .install-step h3 { font-family: var(--font-sans); font-size: 1.15rem; font-weight: 600; letter-spacing: 0; margin-bottom: 0.4rem; }
+  .install-step > :global(* + *) { margin-top: 0.75rem; }
+  .install-step > h3 + p { margin-top: 0; }
   @media (max-width: 30rem) {
     .install-step { padding: 4rem 1.1rem 1.1rem; }
     .install-step::before { left: 1.1rem; top: 1.1rem; }

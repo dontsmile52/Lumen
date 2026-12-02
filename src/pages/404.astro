@@ -1,10 +1,155 @@
 ---
+// «Not found» as Lumen's own launcher: the requested path is already typed in the search, and nothing is found.
+// The field really searches the site's pages (collected at build time from src/pages); arrows, Enter or a click
+// open one, Esc goes home. Without JavaScript the field is empty and every page is listed as a plain link.
 import Base from '../layouts/Base.astro';
-import Prose from '../components/Prose.astro';
-import { buttonVariants } from '@/components/ui/button';
+import Lumik from '../components/Lumik.astro';
+import Button from '../components/Button.astro';
+
+// Every page's title and description, read from its own <Base …> at build time. The thank-you page after a payment
+// is not something to look for.
+const sources = import.meta.glob<string>('./*.astro', { eager: true, query: '?raw', import: 'default' });
+const skip = new Set(['404', 'paid']);
+const pages = Object.entries(sources)
+  .map(([file, source]) => {
+    const name = file.slice(2, -'.astro'.length);
+    const title = source.match(/<Base[^>]*?\stitle="([^"]+)"/)?.[1]?.replace(/ — Lumen$/, '') ?? name;
+    const description = source.match(/<Base[^>]*?\sdescription="([^"]+)"/)?.[1] ?? '';
+    return { name, href: name === 'index' ? '/' : `/${name}`, title, description };
+  })
+  .filter((page) => !skip.has(page.name))
+  .sort((a, b) => (a.href === '/' ? -1 : b.href === '/' ? 1 : a.title.localeCompare(b.title, 'ru')));
 ---
 <Base title="Страница не найдена — Lumen" description="Такой страницы нет на сайте Lumen." noindex>
-  <Prose title="Такой страницы нет" lead="Люмик поискал везде — и уснул. Наверное, ссылка устарела." sleepy>
-    <a href="/" class={buttonVariants({ size: 'pill-sm' })}>На главную</a>
-  </Prose>
+  <div class="section max-w-3xl pt-12 pb-4 sm:pt-16">
+    <h1 class="text-center text-3xl leading-tight font-bold sm:text-4xl">Такой страницы нет</h1>
+    <p class="mt-4 text-center text-lg text-muted-foreground">Люмик поискал везде — и&nbsp;уснул. Наверное, ссылка устарела.</p>
+
+    <div class="screen mt-10">
+      <div class="notch" aria-hidden="true"><span class="seeker"><Lumik id="seeker-lumik" size={22} sleepy /></span></div>
+      <div class="panel">
+        <label class="field">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <span class="sr-only">Поиск по сайту</span>
+          <input id="q" type="search" placeholder="Поиск" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="results" aria-autocomplete="list" />
+        </label>
+        <div class="results">
+        <div id="results" role="listbox" aria-label="Страницы сайта">
+          {pages.map((page, index) => (
+            <a id={`page-${index}`} href={page.href} role="option" aria-selected="false" data-search={`${page.title} ${page.description} ${page.href}`.toLowerCase()}>
+              <span class="tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 13H8M16 17H8" /></svg>
+              </span>
+              <span class="row-text"><span class="row-title">{page.title}</span><span class="row-path">lumen.shusti.ru{page.href}</span></span>
+            </a>
+          ))}
+        </div>
+        <p id="empty" class="empty" role="status" hidden>Ничего не найдено</p>
+        </div>
+        <p class="hints" aria-hidden="true"><span>↑↓ выбрать</span><span>↵ открыть</span><span>esc на главную</span></p>
+      </div>
+    </div>
+    <p class="mt-8 text-center"><Button href="/" size="pill-sm">На главную</Button></p>
+  </div>
 </Base>
+
+<script>
+  const input = document.getElementById('q') as HTMLInputElement;
+  const items = [...document.querySelectorAll<HTMLAnchorElement>('#results a')];
+  const empty = document.getElementById('empty')!;
+  const list = document.getElementById('results')!;
+  // Lumen forgives a forgotten layout switch, and so does this field: «bycnfkk» finds «инсталл…».
+  const en = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`", ru = 'йцукенгшщзхъфывапролджэячсмитьбюё';
+  const swap = (text: string) => [...text].map((c) => ru[en.indexOf(c)] ?? c).join('');
+  let shown: HTMLAnchorElement[] = [];
+  let active = 0;
+
+  const select = (index: number) => {
+    active = shown.length ? (index + shown.length) % shown.length : 0;
+    items.forEach((item) => item.setAttribute('aria-selected', String(item === shown[active])));
+    shown[active]?.scrollIntoView({ block: 'nearest' });
+    input.setAttribute('aria-activedescendant', shown[active]?.id ?? '');
+  };
+  const filter = () => {
+    const query = input.value.trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+    const variants = [query, swap(query)];
+    shown = items.filter((item) => {
+      const found = !query || variants.some((variant) => item.dataset.search!.includes(variant));
+      item.hidden = !found;
+      return found;
+    });
+    empty.hidden = shown.length > 0;
+    list.hidden = !shown.length;  // an empty listbox is not allowed: the status line speaks instead
+    input.setAttribute('aria-expanded', String(shown.length > 0));
+    select(0);
+  };
+
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      select(active + (event.key === 'ArrowDown' ? 1 : -1));
+    } else if (event.key === 'Enter' && shown[active]) {
+      location.href = shown[active].href;
+    }
+  });
+  addEventListener('keydown', (event) => { if (event.key === 'Escape') location.href = '/'; });
+
+  try { input.value = decodeURIComponent(location.pathname); } catch { input.value = location.pathname; }
+  filter();
+  // Straight into the field with a mouse and keyboard; on a phone the keyboard should not jump up by itself.
+  if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+</script>
+
+<style>
+  /* A Mac screen with the test wallpaper's colours, always dark, as in the screenshots. */
+  .screen {
+    position: relative; padding: 3.25rem clamp(0.75rem, 4vw, 2.5rem) clamp(1.25rem, 4vw, 2.5rem); border-radius: 1.5rem;
+    background: radial-gradient(70% 80% at 10% 100%, #a8702f, transparent 70%), radial-gradient(60% 70% at 90% 30%, #4a3a8c, transparent 70%), #1c1a36;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 50px 120px -50px rgb(0 0 0 / 0.7), 0 0 120px -40px var(--glow);
+    color: #f4f4f6;
+  }
+  .notch {
+    position: absolute; top: 0; left: 50%; translate: -50% 0; width: 9.5rem; height: 2rem;
+    background: #000; border-radius: 0 0 1rem 1rem; overflow: hidden;
+  }
+  /* Lumik searches the notch twice — left, right, a glance down — and falls asleep in the middle, as the text says.
+     With reduced motion he is asleep from the start. Asleep, he wakes up under the pointer as everywhere else. */
+  .seeker { position: absolute; top: 5px; left: calc(50% - 11px); display: block; animation: seek 5s ease-in-out 2; }
+  .seeker :global(.lumik-awake) { animation: awake-until-asleep 10s; }
+  .seeker :global(.lumik-asleep) { animation: asleep-at-last 10s; }
+  @keyframes awake-until-asleep { 0%, 96% { opacity: 1; transform: none; } }
+  @keyframes asleep-at-last { 0%, 96% { opacity: 0; } }
+  @keyframes seek {
+    0%, 100% { transform: none; }
+    22% { transform: translateX(-46px) rotate(-8deg); }
+    30% { transform: translateX(-46px) translateY(2px) rotate(-8deg); }
+    55% { transform: translateX(46px) rotate(8deg); }
+    63% { transform: translateX(46px) translateY(2px) rotate(8deg); }
+    80% { transform: translateY(3px); }
+  }
+
+  .panel {
+    border-radius: 1.25rem; overflow: hidden; background: rgb(28 26 40 / 0.72); border: 1px solid rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+  }
+  .field { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem; border-bottom: 1px solid rgb(255 255 255 / 0.1); color: rgb(255 255 255 / 0.55); }
+  .field input { flex: 1; min-width: 0; background: none; border: 0; outline: none; font-size: 1.125rem; color: #fff; caret-color: #ff8a1f; }
+  .field input::placeholder { color: rgb(255 255 255 / 0.45); }
+  .field input::-webkit-search-cancel-button { filter: invert(1); }
+  .field:focus-within { box-shadow: inset 0 -2px 0 #ff8a1f; }
+
+  .results { min-height: 14rem; max-height: 22rem; overflow-y: auto; padding: 0.5rem; }
+  .results [role=listbox][hidden] { display: none; }
+  .results a { display: flex; align-items: center; gap: 0.9rem; padding: 0.6rem 0.75rem; border-radius: 0.8rem; color: inherit; }
+  .results a[hidden] { display: none; }
+  .results a:hover, .results a[aria-selected='true'] { background: rgb(255 255 255 / 0.09); }
+  .tile { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 0.65rem; background: rgb(255 255 255 / 0.08); color: #ffa04d; }
+  .row-text { display: grid; min-width: 0; }
+  .row-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-path { font-size: 0.8125rem; color: rgb(255 255 255 / 0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { display: grid; place-items: center; min-height: 13rem; color: rgb(255 255 255 / 0.6); font-size: 1rem; }
+  .empty[hidden] { display: none; }
+  .hints { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.4rem 1.1rem; padding: 0.6rem 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.1); font-size: 0.8125rem; color: rgb(255 255 255 / 0.55); }
+  @media (pointer: coarse) { .hints { display: none; } }
+</style>

@@ -113,8 +113,85 @@
     backdrop-filter: blur(24px) saturate(160%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
   }
-  .eyebrow { @apply text-sm font-medium tracking-wide text-brand; }
+  /* The call-to-action button (Button.astro), shadcn's Button with Lumen's pill sizes, as plain CSS. */
+  .btn {
+    display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 0.5rem;
+    white-space: nowrap; font-weight: 600; font-size: 0.875rem; line-height: 1.25rem;
+    border-radius: 9999px; background: var(--primary); color: var(--primary-foreground);
+    outline: none; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .btn:hover { background: color-mix(in oklab, var(--primary) 90%, transparent); }
+  .btn:focus-visible { outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent); }
+  .btn-pill { height: 3rem; padding-inline: 1.75rem; font-size: 1rem; line-height: 1.5rem; }
+  .btn-pill-sm { height: 2.75rem; padding-inline: 1.5rem; }
+  .btn-pill-xs { height: 2.25rem; padding-inline: 1rem; }
+  /* The cookie consent: a small glass card at the bottom; both answers look the same. */
+  .consent {
+    position: fixed; z-index: 50; left: 1rem; right: 1rem; bottom: 1rem; margin-inline: auto; max-width: 40rem;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding: 1rem 1.25rem; border-radius: 1.25rem;
+    font-size: 0.875rem; line-height: 1.45; color: var(--muted-foreground);
+    background: color-mix(in oklab, var(--popover) 94%, transparent);
+  }
+  .consent[hidden] { display: none; }
+  .consent p { flex: 1 1 18rem; }
+  .consent a { color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px; }
+  .consent-buttons { display: flex; gap: 0.5rem; flex: 0 0 auto; }
+  .consent-button {
+    height: 2.25rem; padding-inline: 1rem; border-radius: 9999px; font-weight: 600; cursor: pointer;
+    background: var(--secondary); color: var(--foreground); border: 1px solid var(--border);
+  }
+  .consent-button:hover { border-color: var(--primary); }
+  .consent-button:focus-visible { outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .consent { animation: consent-in 0.4s ease-out 0.6s backwards; }
+  }
+  @keyframes consent-in { from { opacity: 0; transform: translateY(12px); } }
+  /* A key of the keyboard, as in the app's own hints. */
+  .kbd {
+    @apply inline-grid h-7 min-w-7 place-items-center rounded-md border border-border bg-card px-1.5 font-sans text-[13px] font-medium text-foreground;
+    box-shadow: 0 1px 0 var(--border);
+  }
   .section { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  /* Long legal text: a readable measure, numbered clauses as plain paragraphs. */
+  .legal { max-width: 68ch; font-size: 1rem; line-height: 1.7; }
+  .legal h2 { font-family: var(--font-sans); font-size: 1.25rem; font-weight: 600; letter-spacing: 0; margin: 2.5rem 0 0.75rem; scroll-margin-top: 5rem; }
+  .legal p, .legal ul, .legal table { margin-top: 0.75rem; }
+  .legal p, .legal li, .legal td { color: var(--muted-foreground); }
+  .legal b, .legal strong, .legal th { color: var(--foreground); font-weight: 600; }
+  .legal ul { list-style: disc; padding-left: 1.25rem; }
+  .legal li + li { margin-top: 0.35rem; }
+  .legal a { color: var(--brand-text); text-decoration: underline; text-underline-offset: 4px; }
+  .legal table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+  .legal th, .legal td { border-top: 1px solid var(--border); padding: 0.75rem 0.75rem 0.75rem 0; text-align: left; vertical-align: top; }
+  /* A wide table on a phone: each row becomes a block, its cells one under another. */
+  @media (max-width: 40rem) {
+    .legal table.stack thead { @apply sr-only; }
+    .legal table.stack tr { display: block; border-top: 1px solid var(--border); padding: 0.75rem 0; }
+    .legal table.stack td { display: block; border: 0; padding: 0.15rem 0; }
+  }
+  /* What the draft still lacks: a detail to fill in or a statement to check. */
+  .legal mark { background: var(--accent); color: var(--accent-foreground); border-radius: 0.3rem; padding: 0.05rem 0.3rem; }
+  /* Screenshot frames (Shot.astro). Soft: rounded with a long shadow. */
+  .frame-soft .frame-screen { overflow: hidden; border-radius: 1rem; box-shadow: 0 40px 120px -40px rgb(0 0 0 / 0.65), 0 0 0 1px var(--border); }
+  /* A macOS window: the screenshot already holds its own panel, so only the corners and the shadow. */
+  .frame-window .frame-screen { overflow: hidden; border-radius: clamp(10px, 1.6vw, 18px); box-shadow: 0 0 0 1px var(--glass-edge), 0 50px 100px -40px rgb(0 0 0 / 0.7), 0 0 80px -30px var(--glow); }
+  /* A MacBook: a black bezel with the notch, an aluminium base under it. Drawn, so it costs no image. */
+  .frame-mac { position: relative; }
+  .frame-mac .frame-screen {
+    position: relative; overflow: hidden; background: #000;
+    border: clamp(5px, 1.1vw, 14px) solid #0c0c0e; border-radius: clamp(12px, 2vw, 26px);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 60px 140px -50px rgb(0 0 0 / 0.75), 0 0 160px -40px var(--glow);
+  }
+  .frame-mac .frame-screen::before {
+    content: ""; position: absolute; z-index: 2; top: 0; left: 50%; translate: -50% 0;
+    width: 13%; height: 3.4%; min-height: 6px; background: #0c0c0e; border-radius: 0 0 0.6em 0.6em;
+  }
+  .frame-base {
+    position: relative; height: clamp(7px, 1.4vw, 18px); margin: 0 -6.5%;
+    background: linear-gradient(#dcdce0, #a4a4aa 55%, #6f6f75); border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  }
+  .frame-base::after { content: ""; position: absolute; top: 0; left: 50%; translate: -50% 0; width: 14%; height: 45%; background: #8b8b91; border-radius: 0 0 0.5em 0.5em; }
+  .draft-note { border: 1px dashed var(--primary); background: var(--accent); border-radius: 1rem; padding: 1rem 1.25rem; color: var(--foreground); }
 }
 
 /* Lumik blinks now and then; asleep he only breathes. */
@@ -128,6 +205,19 @@
 }
 .lumik-eyes { transform-box: fill-box; transform-origin: center; animation: lumik-blink 5.5s infinite; }
 .lumik-float { animation: lumik-float 6s ease-in-out infinite; }
+/* Once, when the home page opens: out of the notch in the header, to his place by the screenshot. */
+@keyframes lumik-flight {
+  0% { transform: translate(var(--fly-x), var(--fly-y)) scale(0.3); opacity: 0; }
+  15% { opacity: 1; }
+  70% { transform: translate(calc(var(--fly-x) * 0.06), 10px) scale(1.06); }
+  100% { transform: none; }
+}
+.lumik-flight { animation: lumik-flight 1.1s cubic-bezier(0.3, 0.7, 0.3, 1) 0.35s backwards; }
+
+/* Lenis smooth scroll (the home page): its own scrolling replaces the browser's smooth anchors. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

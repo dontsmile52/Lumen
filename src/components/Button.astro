@@ -1,0 +1,12 @@
+---
+// The site's orange call to action, a link drawn as a round button: `.btn` in global.css. Sizes as before:
+// pill (the main one), pill-sm, pill-xs (the header). Extra Tailwind classes (padding, shadow, margin) win over it.
+interface Props {
+  href: string;
+  size?: 'pill' | 'pill-sm' | 'pill-xs';
+  class?: string;
+  [attribute: string]: unknown;
+}
+const { href, size = 'pill', class: className, ...attributes } = Astro.props;
+---
+<a href={href} class:list={['btn', `btn-${size}`, className]} {...attributes}><slot /></a>
