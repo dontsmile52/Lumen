@@ -40,27 +40,58 @@ const image = new URL('/og.jpg', Astro.site);
     <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="alternate" type="application/rss+xml" title="Обновления Lumen" href="/appcast.xml" />
-    <!-- Yandex Metrika: calls are queued at once; the tag itself (and its cookies) loads at the visitor's first scroll,
-         click or key press, or after 10 s, so it never competes with the page itself. -->
+    <!-- Yandex Metrika, only with consent. Calls are queued in memory at once (nothing leaves the page); the tag itself
+         (and its _ym_* cookies) loads right after «Принять», or, for a visitor who accepted earlier, at the first scroll,
+         click or key press, or after 10 s, so it never competes with the page. «Отклонить» or no answer: never loads. -->
     <script is:inline define:vars={{ counter: SITE.metrika }}>
       window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
       window.ym.l = Date.now();
       window.ym(counter, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+      const key = 'lumen-cookie-consent';
+      const read = () => { try { return localStorage.getItem(key); } catch { return null; } };
+      const write = (value) => { try { localStorage.setItem(key, value); } catch {} };
+      let loaded = false;
+      let accepted = read() === 'accepted';
       const load = () => {
+        if (loaded || !accepted) return;
+        loaded = true;
         const tag = document.createElement('script');
         tag.async = true;
         tag.src = 'https://mc.yandex.ru/metrika/tag.js';
         document.head.appendChild(tag);
       };
-      let loaded = false;
-      const once = () => {
-        if (loaded) return;
-        loaded = true;
-        load();
+      if (accepted) {
+        for (const type of ['scroll', 'pointerdown', 'keydown', 'touchstart']) addEventListener(type, load, { once: true, passive: true });
+        addEventListener('load', () => setTimeout(load, 10000));
+      }
+      // Metrika's own traces, for a visitor who takes the consent back: its cookies on this domain and its local storage.
+      const forget = () => {
+        for (const cookie of document.cookie.split('; ')) {
+          const name = cookie.split('=')[0];
+          if (!name.startsWith('_ym')) continue;
+          for (const domain of ['', location.hostname, '.' + location.hostname.split('.').slice(-2).join('.')])
+            document.cookie = `${name}=; Max-Age=0; path=/${domain ? '; domain=' + domain : ''}`;
+        }
+        try { Object.keys(localStorage).filter((name) => name.startsWith('_ym')).forEach((name) => localStorage.removeItem(name)); } catch {}
       };
-      for (const type of ['scroll', 'pointerdown', 'keydown', 'touchstart']) addEventListener(type, once, { once: true, passive: true });
-      addEventListener('load', () => setTimeout(once, 10000));
-      // Goals: any link or button with data-goal (download_click, buy_click).
+      window.lumenConsent = {
+        pending: () => !['accepted', 'declined'].includes(read()),
+        choose(yes) {
+          // ponytail: with storage blocked the answer holds for this page only and the banner comes back on the next one.
+          write(yes ? 'accepted' : 'declined');
+          accepted = yes;
+          document.getElementById('consent')?.setAttribute('hidden', '');
+          if (yes) return load();
+          forget();
+          if (loaded) location.reload();  // the tag already runs on this page: only a reload stops it
+        },
+        open() {
+          const banner = document.getElementById('consent');
+          banner?.removeAttribute('hidden');
+          banner?.querySelector('button')?.focus();
+        },
+      };
+      // Goals: any link or button with data-goal (download_click, buy_click); without consent they stay in the queue.
       document.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target.closest('[data-goal]') : null;
         if (target) window.ym(counter, 'reachGoal', target.getAttribute('data-goal'));
@@ -68,12 +99,20 @@ const image = new URL('/og.jpg', Astro.site);
     </script>
   </head>
   <body class="min-h-dvh overflow-x-clip">
-    <noscript><div><img src={`https://mc.yandex.ru/watch/${SITE.metrika}`} style="position:absolute;left:-9999px" alt="" /></div></noscript>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">К содержимому</a>
     <Header home={home} />
     <main id="main">
       <slot />
     </main>
     <Footer />
+    <!-- Consent for Metrika's cookies. Fixed at the bottom, so it moves nothing on the page; shown only until answered. -->
+    <section id="consent" class="consent glass" aria-label="Согласие на cookie" hidden>
+      <p>Сайт считает посещения Яндекс Метрикой — она ставит cookie. Без вашего согласия Метрика не загружается. <a href="/privacy#cookies">Подробнее</a></p>
+      <div class="consent-buttons">
+        <button type="button" class="consent-button" onclick="lumenConsent.choose(true)">Принять</button>
+        <button type="button" class="consent-button" onclick="lumenConsent.choose(false)">Отклонить</button>
+      </div>
+    </section>
+    <script is:inline>if (lumenConsent.pending()) document.getElementById('consent').removeAttribute('hidden');</script>
   </body>
 </html>
