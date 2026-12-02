@@ -138,6 +138,26 @@
   }
   /* What the draft still lacks: a detail to fill in or a statement to check. */
   .legal mark { background: var(--accent); color: var(--accent-foreground); border-radius: 0.3rem; padding: 0.05rem 0.3rem; }
+  /* Screenshot frames (Shot.astro). Soft: rounded with a long shadow. */
+  .frame-soft .frame-screen { overflow: hidden; border-radius: 1rem; box-shadow: 0 40px 120px -40px rgb(0 0 0 / 0.65), 0 0 0 1px var(--border); }
+  /* A macOS window: the screenshot already holds its own panel, so only the corners and the shadow. */
+  .frame-window .frame-screen { overflow: hidden; border-radius: clamp(10px, 1.6vw, 18px); box-shadow: 0 0 0 1px var(--glass-edge), 0 50px 100px -40px rgb(0 0 0 / 0.7), 0 0 80px -30px var(--glow); }
+  /* A MacBook: a black bezel with the notch, an aluminium base under it. Drawn, so it costs no image. */
+  .frame-mac { position: relative; }
+  .frame-mac .frame-screen {
+    position: relative; overflow: hidden; background: #000;
+    border: clamp(5px, 1.1vw, 14px) solid #0c0c0e; border-radius: clamp(12px, 2vw, 26px);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 60px 140px -50px rgb(0 0 0 / 0.75), 0 0 160px -40px var(--glow);
+  }
+  .frame-mac .frame-screen::before {
+    content: ""; position: absolute; z-index: 2; top: 0; left: 50%; translate: -50% 0;
+    width: 13%; height: 3.4%; min-height: 6px; background: #0c0c0e; border-radius: 0 0 0.6em 0.6em;
+  }
+  .frame-base {
+    position: relative; height: clamp(7px, 1.4vw, 18px); margin: 0 -6.5%;
+    background: linear-gradient(#dcdce0, #a4a4aa 55%, #6f6f75); border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  }
+  .frame-base::after { content: ""; position: absolute; top: 0; left: 50%; translate: -50% 0; width: 14%; height: 45%; background: #8b8b91; border-radius: 0 0 0.5em 0.5em; }
   .draft-note { border: 1px dashed var(--primary); background: var(--accent); border-radius: 1rem; padding: 1rem 1.25rem; color: var(--foreground); }
 }
 
@@ -160,6 +180,11 @@
   100% { transform: none; }
 }
 .lumik-flight { animation: lumik-flight 1.1s cubic-bezier(0.3, 0.7, 0.3, 1) 0.35s backwards; }
+
+/* Lenis smooth scroll (the home page): its own scrolling replaces the browser's smooth anchors. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

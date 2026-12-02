@@ -1,5 +1,6 @@
 ---
-// A screenshot of Lumen in a soft frame, or, until there is one, a placeholder that says what goes there.
+// A screenshot of Lumen in a soft frame (or drawn inside a Mac or a window), or, until there is one, a placeholder
+// that says which file goes there. Anything in the slot is laid over the picture (the home page's hero video).
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -8,34 +9,40 @@ interface Props {
   alt: string;
   /** What to put here, for a placeholder. */
   todo?: string;
+  /** The file the placeholder waits for, in src/assets/shots/. */
+  file?: string;
   /** Width / height of the placeholder. */
   ratio?: string;
   eager?: boolean;
   sizes?: string;
+  /** `mac`: a MacBook screen with its notch and base; `window`: a macOS window; none: the plain soft frame. */
+  frame?: 'mac' | 'window';
   class?: string;
 }
-const { src, alt, todo, ratio = '16 / 10', eager = false, sizes = '(min-width: 1152px) 1100px, 100vw', class: className = '' } = Astro.props;
+const { src, alt, todo, file, ratio = '16 / 10', eager = false, sizes = '(min-width: 1152px) 1100px, 100vw', frame, class: className = '' } = Astro.props;
 ---
-{src ? (
-  <figure class:list={['overflow-hidden rounded-2xl shadow-[0_40px_120px_-40px_rgb(0_0_0/0.65)] ring-1 ring-border', className]}>
-    <Image
-      src={src}
-      alt={alt}
-      widths={[480, 800, 1200, 1800, 2400]}
-      sizes={sizes}
-      loading={eager ? 'eager' : 'lazy'}
-      fetchpriority={eager ? 'high' : 'auto'}
-      class="block h-auto w-full"
-    />
-  </figure>
-) : (
-  <figure
-    class:list={['grid place-items-center rounded-2xl border-2 border-dashed border-border bg-muted p-6 text-center', className]}
-    style={`aspect-ratio: ${ratio}`}
-  >
-    <figcaption class="max-w-md text-sm text-muted-foreground">
-      <span class="block font-medium text-foreground">{alt}</span>
-      {todo && <span class="mt-1 block">Заглушка: {todo}</span>}
-    </figcaption>
-  </figure>
-)}
+<figure class:list={[frame ? `frame-${frame}` : 'frame-soft', className]}>
+  <div class="frame-screen">
+    {src ? (
+      <Image
+        src={src}
+        alt={alt}
+        widths={[480, 800, 1200, 1800, 2400]}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        class="block h-auto w-full"
+      />
+    ) : (
+      <div class="grid place-items-center border-2 border-dashed border-border bg-muted p-6 text-center" style={`aspect-ratio: ${ratio}`}>
+        <figcaption class="max-w-md text-sm text-muted-foreground">
+          <span class="block font-medium text-foreground">{alt}</span>
+          {todo && <span class="mt-1 block">Заглушка: {todo}</span>}
+          {file && <code class="mt-1 block text-xs">src/assets/shots/{file}</code>}
+        </figcaption>
+      </div>
+    )}
+    <slot />
+  </div>
+  {frame === 'mac' && <div class="frame-base" aria-hidden="true"></div>}
+</figure>

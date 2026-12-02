@@ -5,114 +5,89 @@ import Base from '../layouts/Base.astro';
 import Lumik from '../components/Lumik.astro';
 import Shot from '../components/Shot.astro';
 import NotchCloseup from '../components/NotchCloseup.astro';
-import Features, { type Picture } from '../components/Features';
-import ProBeam from '../components/ProBeam';
 import { SITE } from '../config';
 import { buttonVariants } from '@/components/ui/button';
-import { badgeVariants } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 // Screenshots of Lumen on test data (scripts in the app repository, never the owner's own files).
-// Each is optional: until it exists, its place shows a placeholder saying what goes there.
+// Each is optional: until it exists, its place shows a placeholder naming the file that goes there.
 const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.{png,jpg}', { eager: true });
 const shot = (name: string) => (shots[`../assets/shots/${name}.jpg`] ?? shots[`../assets/shots/${name}.png`])?.default;
 
-async function picture(name: string, alt: string): Promise<Picture | undefined> {
-  const source = shot(name);
-  if (!source) return undefined;
-  const image = await getImage({ src: source, widths: [480, 800, 1200], format: 'webp' });
-  return { src: image.src, srcset: image.srcSet.attribute, width: source.width, height: source.height, alt };
-}
-const featureShots = {
-  clipboard: await picture('clipboard', 'Панель истории буфера обмена Lumen'),
-  folder: await picture('folder', 'Открытая папка в Lumen с эмодзи на иконке'),
-};
+// The hero video, once Ivan adds it; until then the poster (the launcher screenshot) is all there is.
+const videos = import.meta.glob<string>('../assets/video/hero.mp4', { eager: true, query: '?url', import: 'default' });
+const heroVideo = Object.values(videos)[0];
+const heroPoster = shot('launcher');
+const posterUrl = heroPoster && (await getImage({ src: heroPoster, width: 1600, format: 'webp' })).src;
 
-// The two shortcuts worth remembering, drawn as keys; `say` is what a screen reader reads instead of the symbols.
-const shortcuts = [
-  { keys: ['⌥', 'Space'], say: 'Option, пробел', text: 'открывает Lumen' },
-  { keys: ['⌘', '⇧', 'V'], say: 'Command, Shift, V', text: 'история буфера обмена' },
+const download = cn(buttonVariants({ size: 'pill' }), 'px-8 shadow-[0_10px_30px_-10px_var(--glow)]');
+
+// Icons: Lucide (ISC), inlined so the page carries no icon library.
+const features = [
+  { icon: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/>', title: 'Поиск файлов', text: 'Документы и папки — в той же строке поиска, что и приложения.', pro: true },
+  { icon: '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>', title: 'Папки', text: 'Перетащите иконку на иконку. Своё имя и эмодзи на папке.' },
+  { icon: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>', title: 'Свои иконки', text: 'PNG, JPG, ICNS или HEIC на любое приложение. В системе иконка не меняется.', pro: true },
+  { icon: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>', title: 'Скрытие приложений', text: 'Уберите из сетки лишнее — поиск всё равно найдёт.', pro: true },
+  { icon: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>', title: 'Liquid Glass или плоский', text: 'Стекло macOS Tahoe или спокойные плоские плашки.' },
+  { icon: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>', title: 'Фон и размытие', text: 'Окна под Lumen, обои или своя картинка. Размытие и затемнение — от 0 до 100%.' },
+  { icon: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>', title: 'Размер сетки', text: 'Столбцы, строки, размер иконок и подписи — как удобно вам.' },
+  { icon: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>', title: 'Полностью по-русски', text: 'Интерфейс, поиск и поддержка. Английский тоже есть.' },
+  { icon: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>', title: 'Ваше остаётся на Mac', text: 'История буфера и найденные файлы никуда не отправляются.' },
 ];
 
-const lumikPoints = [
-  { title: 'Панель в чёлке', text: 'Клик по чёлке разворачивает панель: сверху быстрые переключатели — Люмик, буфер обмена, стиль, жест, — ниже все настройки Lumen. Отдельного окна настроек нет.' },
-  { title: 'Не мешает', text: 'Спит и не тратит процессор. Выберите, где ему жить: во всех окнах, только на рабочем столе — или выключите. В полноэкранных приложениях он прячется сам.' },
-  { title: 'Говорит коротко', text: 'Открыли лаунчер — Люмик просыпается и вылетает из чёлки. Скопировали — скажет «Поймал текст!» или «Поймал ссылку!», а что именно, не показывает.' },
-  { title: 'И без чёлки', text: 'На Mac без выреза в экране Люмик живёт в маленькой капсуле по центру верхнего края.' },
-];
-
-const customize = [
-  { title: 'Liquid Glass или плоский стиль', text: 'Стекло macOS Tahoe по умолчанию или спокойные плоские плашки — переключатель в настройках.' },
-  { title: 'Свои обои и размытие', text: 'Фон — окна под Lumen, обои рабочего стола или своя картинка. Размытие и затемнение — от 0 до 100%.' },
-  { title: 'Свои иконки', pro: true, text: 'PNG, JPG, ICNS или HEIC на любое приложение — в сетке, папках и поиске. Иконка в самой системе не меняется.' },
-  { title: 'Размер сетки', text: 'Сколько столбцов и строк, какого размера иконки, нужны ли подписи под ними.' },
-  { title: 'Скрытие приложений', pro: true, text: 'Уберите из сетки то, чем не пользуетесь: поиск по-прежнему их найдёт.' },
-];
-
-const reasons = [
-  { title: 'Полностью на русском', text: 'Интерфейс, поиск, который понимает русские названия и неправильную раскладку, поддержка — всё по-русски. Английский тоже есть.' },
-  { title: 'Российские карты и СБП', text: 'Pro оплачивается картой российского банка или через СБП на странице ЮKassa. Чек приходит на почту.' },
-  { title: 'Ваше остаётся на Mac', text: 'История буфера и найденные файлы хранятся только на вашем Mac и никуда не отправляются. Анонимная статистика — только если вы разрешите.' },
-  { title: 'Бесплатная версия — навсегда', text: 'Сетка, папки, поиск приложений, Люмик и буфер на 10 записей работают бесплатно и без срока.' },
-];
-
-const table = [
-  ['Сетка, страницы, папки (имя и иконка)', '✓', '✓'],
-  ['Поиск приложений', '✓', '✓'],
-  ['Стиль, размытие, затемнение, своё фоновое изображение', '✓', '✓'],
-  ['Буфер обмена', 'Текст и картинки, 10 записей, 7 дней', 'Всё, включая файлы, 1000 записей, 30 дней'],
-  ['Поиск файлов', '—', '✓'],
-  ['Скрытие приложений', '—', '✓'],
-  ['Свои иконки приложений', '—', '✓'],
-  ['Цена', '0 ₽', '149 ₽/мес или 990 ₽/год'],
+const plans = [
+  { id: 'month', name: 'Месяц', price: '149 ₽', per: '/мес', note: 'Подписка, отменяется в один клик' },
+  { id: 'half-year', name: 'Полгода', price: '640 ₽', per: '', note: 'Разовая оплата — около 107 ₽ в месяц' },
+  { id: 'year', name: 'Год', price: '1 080 ₽', per: '', note: 'Разовая оплата — 90 ₽ в месяц', best: true },
 ];
 
 const faq = [
   { q: 'На каких Mac работает Lumen?', a: 'На macOS 26 Tahoe и новее — и на Apple Silicon, и на Intel. Люмик живёт в чёлке MacBook, а на Mac без неё — в капсуле по центру верхнего края экрана.' },
+  { q: 'Сколько стоит Pro?', a: 'До версии 1.0 — нисколько: все функции Pro открыты бесплатно. После выхода 1.0 Pro будет стоить 149 ₽ в месяц, 640 ₽ за полгода или 1 080 ₽ за год, оплата картой российского банка или через СБП прямо в Lumen. Бесплатная версия — сетка, папки, поиск приложений, Люмик и буфер на 10 записей — останется без срока.' },
   { q: 'Почему Lumen нет в App Store?', a: 'Lumen работает поверх всех окон и полноэкранных приложений, понимает жесты трекпада и вставляет запись из буфера по Enter. Приложениям из App Store так нельзя, поэтому Lumen скачивается с этого сайта, а обновления ставит сам.' },
-  { q: 'Как открыть Lumen при первом запуске?', a: 'Lumen подписан нашим сертификатом, а не сертификатом Apple, поэтому macOS один раз спросит, доверяете ли вы ему. Это занимает минуту —', link: { href: '/install', label: 'пошаговая инструкция' } },
+  { q: 'Как открыть Lumen при первом запуске?', a: 'Перетащите Lumen в «Программы» и откройте. macOS спросит, точно ли открыть программу из интернета, а Lumen попросит доступ, без которого не сможет вставлять из буфера. Если что-то пошло не так —', link: { href: '/install', label: 'пошаговая инструкция' } },
   { q: 'Это безопасно? Куда уходят мои данные?', a: 'История буфера обмена и найденные файлы хранятся только на вашем Mac. Lumen обращается к своему серверу за лицензией, пробным периодом и точным временем, проверяет обновления и — только если вы разрешили — раз в сутки отправляет анонимную статистику: сколько раз запускался Lumen и открывался лаунчер, версии Lumen и macOS. Названия приложений, содержимое буфера и файлы не отправляются никогда. Секретное из менеджеров паролей Lumen не запоминает.' },
-  { q: 'Как отменить подписку?', a: 'В Lumen: настройки (клик по чёлке или ⌘,) → «Лицензия» → «Отменить подписку». Списаний больше не будет, а Pro проработает до конца оплаченного месяца.' },
-  { q: 'Как вернуть деньги?', a: `Напишите в поддержку в Telegram ${SITE.telegramName} — поможем. Условия возврата описаны в`, link: { href: '/offer', label: 'публичной оферте' } },
   { q: 'Что будет, если я сменю Mac?', a: `Лицензия привязана к одному Mac. Чтобы перенести её на новый, напишите в Telegram ${SITE.telegramName}.` },
 ];
 ---
 <Base
   home
-  title="Lumen — лаунчер приложений для macOS 26 Tahoe"
-  description="Все приложения Mac на одном экране, поиск, который понимает неправильную раскладку, история буфера обмена и Люмик в чёлке. Бесплатно, Pro — 149 ₽ в месяц."
+  title="Lumen — сделай Mac красивым и удобным"
+  description="Лаунчер для macOS 26 Tahoe: все приложения на одном экране, поиск, который понимает неправильную раскладку, история буфера обмена и Люмик в чёлке. До версии 1.0 Pro бесплатно."
 >
-  <!-- Hero -->
-  <section class="relative isolate overflow-hidden pt-14 sm:pt-20">
-    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 -top-40 -z-10 mx-auto h-[520px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)] blur-2xl"></div>
+  <!-- Living background: a soft orange glow and fireflies, drawn on one canvas behind everything. -->
+  <div class="backdrop" aria-hidden="true"><canvas id="fireflies"></canvas></div>
+  <script is:inline>
+    // Hidden-until-seen only when the reveal script can run; if it never does, everything shows after 3 s.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      document.documentElement.classList.add('reveal-on');
+      setTimeout(() => { if (!window.lumenReveal) document.documentElement.classList.remove('reveal-on'); }, 3000);
+    }
+  </script>
+
+  <!-- 1. Hero -->
+  <section class="hero">
     <div class="section text-center">
-      <h1 class="mx-auto max-w-4xl text-[1.7rem] leading-[1.15] font-bold text-balance min-[400px]:text-[2rem] sm:text-6xl">
-        Все программы Mac —&nbsp;на&nbsp;одном экране
-      </h1>
-      <p class="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-        Lumen возвращает сетку приложений, как в Launchpad, и добавляет поиск, который понимает неправильную раскладку, историю буфера обмена и Люмика — светлячка, который живёт в чёлке.
+      <h1 class="hero-title">Сделай Mac красивым и&nbsp;удобным</h1>
+      <p class="lead mx-auto mt-6 max-w-2xl">
+        Lumen — все приложения на одном экране, история буфера обмена и Люмик в чёлке. Один хоткей — и всё под рукой.
       </p>
-      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <a href={SITE.download} data-goal="download_click" class={cn(buttonVariants({ size: 'pill' }), 'w-full shadow-[0_10px_30px_-10px_var(--glow)] sm:w-auto')}>Скачать бесплатно</a>
-        <a href="#pricing" data-goal="buy_click" class={cn(buttonVariants({ variant: 'secondary', size: 'pill' }), 'glass w-full sm:w-auto')}>Купить Pro</a>
+      <div class="mt-9 flex flex-col items-center gap-3">
+        <a href={SITE.download} data-goal="download_click" class={download}>Скачать для macOS</a>
+        <p class="text-sm text-muted-foreground">macOS 26 Tahoe · до версии 1.0 Pro бесплатно</p>
       </div>
-      <p class="mt-3 text-sm text-muted-foreground">Для macOS 26 Tahoe. 14 дней Pro бесплатно, без карты.</p>
-      <ul class="mx-auto mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-muted-foreground" aria-label="Клавиши Lumen">
-        {shortcuts.map((item) => (
-          <li class="flex items-center gap-2">
-            <span class="flex gap-1" aria-label={item.say}>{item.keys.map((key) => <kbd class="kbd" aria-hidden="true">{key}</kbd>)}</span>
-            <span>{item.text}</span>
-          </li>
-        ))}
-      </ul>
     </div>
-    <div class="section relative mt-12 sm:mt-16">
-      <div id="lumik-flight" class="absolute -top-10 right-8 z-10 sm:-top-14 sm:right-16">
-        <Lumik id="hero-lumik" size={88} class="lumik-float drop-shadow-[0_10px_24px_var(--glow)]" />
+    <div class="section hero-media">
+      <div id="lumik-flight" class="hero-lumik">
+        <Lumik id="hero-lumik" size={80} class="lumik-float drop-shadow-[0_10px_24px_var(--glow)]" />
       </div>
-      <Shot src={shot('launcher')} alt="Лаунчер Lumen: сетка приложений на весь экран" todo="скриншот лаунчера целиком" eager />
-      <!-- The page's one staged moment: as in the app, Lumik leaves the notch when Lumen opens. Without JavaScript,
-           with reduced motion or on a page opened lower down he simply sits in his place. -->
+      <Shot src={heroPoster} alt="Лаунчер Lumen: все приложения Mac на одном экране" todo="лаунчер целиком" file="launcher.jpg" frame="mac" eager sizes="(min-width: 1152px) 1100px, 100vw">
+        {heroVideo && (
+          <video class="hero-video" data-src={heroVideo} poster={posterUrl} autoplay muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        )}
+      </Shot>
+      <!-- As in the app, Lumik leaves the notch when Lumen opens. Without JavaScript, with reduced motion or on a page
+           opened lower down he simply sits in his place. -->
       <script is:inline>
         (() => {
           const flyer = document.getElementById('lumik-flight');
@@ -127,142 +102,97 @@ const faq = [
     </div>
   </section>
 
-  <!-- Lumik in the notch -->
-  <section id="lumik" class="section mt-28 sm:mt-36">
-    <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
-      <div>
-        <h2 class="text-3xl font-bold sm:text-5xl">Люмик в&nbsp;чёлке</h2>
-        <p class="mt-4 text-lg text-muted-foreground">Светлячок Lumen поселился в чёлке MacBook. Он показывает, что Lumen рядом, и прячет в чёлке все настройки.</p>
-        <dl class="mt-8 grid gap-5 sm:grid-cols-2">
-          {lumikPoints.map((point) => (
-            <div>
-              <dt class="font-semibold">{point.title}</dt>
-              <dd class="mt-1 text-[15px] leading-relaxed text-muted-foreground">{point.text}</dd>
-            </div>
-          ))}
-          <div class="sm:col-span-2">
-            <dt class="flex items-center gap-2 font-semibold">Виджеты в панели <span class={cn(badgeVariants({ variant: 'outline' }), 'rounded-full text-muted-foreground')}>Скоро</span></dt>
-            <dd class="mt-1 text-[15px] leading-relaxed text-muted-foreground">Полезные мелочи прямо в панели у чёлки.</dd>
+  <!-- 2. Launcher -->
+  <section id="features" class="block section">
+    <div class="block-head" data-reveal>
+      <p class="keys" role="img" aria-label="Option, пробел"><kbd class="kbd" aria-hidden="true">⌥</kbd><kbd class="kbd" aria-hidden="true">Space</kbd></p>
+      <h2 class="block-title">Все программы — на&nbsp;одном экране</h2>
+      <p class="lead">Сетка, как в Launchpad, и поиск, который сразу ловит ввод. Забыли переключить раскладку — «ntktuhfv» всё равно найдёт Telegram.</p>
+    </div>
+    <div class="mt-14" data-reveal>
+      <Shot src={shot('search')} alt="Поиск в Lumen: «ntktuhfv» нашёл Telegram" todo="поиск с неправильной раскладкой" file="search.jpg" frame="window" ratio="19 / 6.4" />
+    </div>
+  </section>
+
+  <!-- 3. Clipboard history -->
+  <section class="block section">
+    <div class="split">
+      <div data-reveal>
+        <p class="keys" role="img" aria-label="Command, Shift, V"><kbd class="kbd" aria-hidden="true">⌘</kbd><kbd class="kbd" aria-hidden="true">⇧</kbd><kbd class="kbd" aria-hidden="true">V</kbd></p>
+        <h2 class="block-title">Всё, что вы копировали</h2>
+        <p class="lead">Текст, ссылки, картинки и файлы — в одном списке с поиском. Enter вставит запись туда, где вы печатаете.</p>
+        <p class="mt-4 text-[15px] leading-relaxed text-muted-foreground">История хранится только на вашем Mac. Пароли из менеджеров паролей Lumen не запоминает.</p>
+      </div>
+      <div data-reveal>
+        <Shot src={shot('clipboard')} alt="Панель истории буфера обмена Lumen" todo="панель буфера на тестовой истории" file="clipboard.jpg" frame="window" ratio="1 / 1" sizes="(min-width: 1024px) 560px, 100vw" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Gesture and Lumik in the notch -->
+  <section id="lumik" class="block section">
+    <div class="block-head" data-reveal>
+      <Lumik id="block-lumik" size={56} sleepy class="mx-auto" />
+      <h2 class="block-title mt-5">Щипок — и&nbsp;Lumen открыт</h2>
+      <p class="lead">Сведите пальцы на трекпаде, как в старом Launchpad. А в чёлке живёт Люмик: просыпается, когда вы открываете Lumen, и прячет за чёлкой все настройки.</p>
+    </div>
+    <div class="mt-12" data-reveal><NotchCloseup /></div>
+    <div class="split mt-12">
+      <div data-reveal>
+        <Shot src={shot('gesture')} alt="Жест щипка на трекпаде открывает Lumen" todo="кадр или короткое видео: щипок четырьмя пальцами на трекпаде, Lumen раскрывается" file="gesture.jpg" frame="window" ratio="4 / 3" sizes="(min-width: 1024px) 560px, 100vw" />
+      </div>
+      <div data-reveal>
+        <Shot src={shot('notch-panel')} alt="Панель в чёлке: быстрые переключатели и настройки Lumen" todo="панель в чёлке" file="notch-panel.png" frame="window" ratio="4 / 3" sizes="(min-width: 1024px) 560px, 100vw" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Everything else -->
+  <section class="block section">
+    <div class="block-head" data-reveal>
+      <h2 class="block-title">И ещё много мелочей</h2>
+    </div>
+    <ul class="feature-grid">
+      {features.map((item) => (
+        <li data-reveal>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" set:html={item.icon} />
+          <div>
+            <h3 class="feature-title">{item.title}{item.pro && <span class="pro">Pro</span>}</h3>
+            <p>{item.text}</p>
           </div>
-        </dl>
-      </div>
-      <div class="space-y-5">
-        <Shot src={shot('notch-panel')} alt="Панель в чёлке: быстрые переключатели и настройки Lumen" todo="панель в чёлке" ratio="4 / 3" sizes="(min-width: 1024px) 600px, 100vw" />
-      </div>
-    </div>
-    <div class="mt-12"><NotchCloseup /></div>
-  </section>
-
-  <!-- Features -->
-  <section id="features" class="section mt-28 sm:mt-36">
-    <div class="max-w-2xl">
-      <h2 class="text-3xl font-bold sm:text-5xl">Быстрее, чем искать в&nbsp;Dock</h2>
-      <p class="mt-4 text-lg text-muted-foreground">Открываете Lumen — и сразу печатаете. Всё остальное он делает сам.</p>
-    </div>
-    <div class="mt-10">
-      <Features client:visible {...featureShots} />
-    </div>
-    <div class="mt-6">
-      <Shot src={shot('search')} alt="Поиск в Lumen: «ntktuhfv» нашёл Telegram" todo="поиск с исправлением раскладки" ratio="16 / 9" />
-    </div>
-  </section>
-
-  <!-- Make it yours -->
-  <section class="section mt-28 sm:mt-36">
-    <div class="max-w-2xl">
-      <h2 class="text-3xl font-bold sm:text-5xl">Сделай Lumen своим</h2>
-    </div>
-    <div class="mt-10 grid gap-5 lg:grid-cols-2">
-      <Shot src={shot('launcher')} alt="Lumen в стиле Liquid Glass" todo="лаунчер, стиль Liquid Glass" sizes="(min-width: 1024px) 560px, 100vw" />
-      <Shot src={shot('style-flat')} alt="Lumen в плоском стиле" todo="лаунчер, плоский стиль" sizes="(min-width: 1024px) 560px, 100vw" />
-    </div>
-    <ul class="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-      {customize.map((item) => (
-        <li>
-          <h3 class="flex items-center gap-2 text-base font-semibold" style="font-family: var(--font-sans)">
-            {item.title}
-            {item.pro && <span class={cn(badgeVariants({ variant: 'secondary' }), 'rounded-full bg-accent text-accent-foreground')}>Pro</span>}
-          </h3>
-          <p class="mt-1 text-[15px] leading-relaxed text-muted-foreground">{item.text}</p>
         </li>
       ))}
     </ul>
   </section>
 
-  <!-- Why Lumen -->
-  <section class="section mt-28 sm:mt-36">
-    <div class="max-w-2xl">
-      <h2 class="text-3xl font-bold sm:text-5xl">Сделан для тех, кто пишет по-русски</h2>
+  <!-- 6. Pricing: payments start with 1.0; until then a click only records interest and says Pro is free. -->
+  <section id="pricing" class="block section">
+    <div class="block-head" data-reveal>
+      <p class="free-badge">До версии 1.0 Pro бесплатно</p>
+      <h2 class="block-title">Pro — когда понадобится</h2>
+      <p class="lead">Сетка, папки, поиск приложений, Люмик и буфер на 10 записей — бесплатно и без срока. Pro добавляет полный буфер с файлами, поиск файлов, свои иконки и скрытие приложений.</p>
     </div>
-    <dl class="mt-10 grid gap-x-12 sm:grid-cols-2">
-      {reasons.map((reason) => (
-        <div class="border-t border-border py-6">
-          <dt class="text-lg font-semibold">{reason.title}</dt>
-          <dd class="mt-2 max-w-prose text-[15px] leading-relaxed text-muted-foreground">{reason.text}</dd>
-        </div>
+    <div class="plans" data-reveal>
+      {plans.map((plan) => (
+        <button type="button" class:list={['plan', plan.best && 'plan-best']} data-plan={plan.id} aria-controls="plan-note">
+          {plan.best && <span class="plan-flag">Выгоднее</span>}
+          <span class="plan-name">{plan.name}</span>
+          <span class="plan-price">{plan.price}<span class="plan-per">{plan.per}</span></span>
+          <span class="plan-note">{plan.note}</span>
+        </button>
       ))}
-    </dl>
-  </section>
-
-  <!-- Pricing -->
-  <section id="pricing" class="section mt-28 sm:mt-36">
-    <div class="mx-auto max-w-2xl text-center">
-      <h2 class="text-3xl font-bold sm:text-5xl">Бесплатно — или Pro</h2>
-      <p class="mt-4 text-lg text-muted-foreground">Первые 14 дней у вас Pro целиком — без регистрации и без карты. Потом решите сами.</p>
     </div>
-    <div class="mx-auto mt-10 grid max-w-4xl gap-5 md:grid-cols-2">
-      <article class="rounded-3xl border border-border bg-card p-7">
-        <h3 class="text-xl font-semibold">Free</h3>
-        <p class="mt-4"><span class="text-4xl font-bold" style="font-family: var(--font-display)">0 ₽</span> <span class="text-muted-foreground">навсегда</span></p>
-        <p class="mt-3 text-[15px] text-muted-foreground">Сетка, папки, поиск приложений, Люмик и панель в чёлке, все стили. Буфер — 10 последних записей за 7 дней.</p>
-        <a href={SITE.download} data-goal="download_click" class={cn(buttonVariants({ variant: 'outline', size: 'pill-sm' }), 'mt-7 w-full bg-transparent')}>Скачать бесплатно</a>
-      </article>
-      <article class="relative overflow-hidden rounded-3xl border border-primary/40 bg-card p-7 shadow-[0_30px_80px_-40px_var(--glow)]">
-        <ProBeam client:visible />
-        <h3 class="flex items-center gap-2 text-xl font-semibold">Pro <span class={cn(badgeVariants(), 'rounded-full')}>14 дней бесплатно</span></h3>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2">
-          <div class="rounded-2xl bg-muted p-4">
-            <p><span class="text-3xl font-bold" style="font-family: var(--font-display)">149 ₽</span> <span class="text-muted-foreground">/мес</span></p>
-            <p class="mt-1 text-sm text-muted-foreground">Подписка. Отмена в программе в любой момент.</p>
-          </div>
-          <div class="rounded-2xl bg-muted p-4">
-            <p><span class="text-3xl font-bold" style="font-family: var(--font-display)">990 ₽</span> <span class="text-muted-foreground">/год</span></p>
-            <p class="mt-1 text-sm text-muted-foreground">Разовая оплата за год, без автосписаний.</p>
-          </div>
-        </div>
-        <p class="mt-4 text-[15px] text-muted-foreground">Всё из Free, плюс полный буфер с файлами, поиск файлов, свои иконки и скрытие приложений.</p>
-        <a href={SITE.download} data-goal="buy_click" class={cn(buttonVariants({ size: 'pill-sm' }), 'mt-6 w-full')}>Купить Pro</a>
-        <p class="mt-3 text-center text-sm text-muted-foreground">Покупка — в самом Lumen: настройки → «Лицензия» → «Купить Pro». Pro включится сам, ключ придёт на почту.</p>
-      </article>
-    </div>
-
-    <div class="mx-auto mt-10 max-w-4xl">
-      <Shot src={shot('license')} alt="Вкладка «Лицензия» в настройках Lumen: покупка Pro прямо в программе" todo="вкладка «Лицензия»" ratio="4 / 3" sizes="(min-width: 1024px) 900px, 100vw" />
-    </div>
-
-    <div class="mx-auto mt-12 max-w-4xl overflow-hidden rounded-2xl border border-border">
-      <table class="w-full text-left text-sm sm:text-[15px]">
-        <caption class="sr-only">Чем отличаются Free и Pro</caption>
-        <thead class="bg-muted text-sm">
-          <tr><th scope="col" class="px-3 py-3 font-semibold sm:px-4">Функция</th><th scope="col" class="px-3 py-3 font-semibold sm:px-4">Free</th><th scope="col" class="px-3 py-3 font-semibold sm:px-4">Pro</th></tr>
-        </thead>
-        <tbody>
-          {table.map(([feature, free, pro]) => (
-            <tr class="border-t border-border">
-              <th scope="row" class="w-[40%] px-3 py-3 font-normal sm:px-4">{feature}</th>
-              <td class:list={['px-3 py-3 sm:px-4', free === '—' ? 'text-muted-foreground' : '']}>{free === '✓' ? <span aria-label="есть" class="text-brand">✓</span> : free === '—' ? <span aria-label="нет">—</span> : free}</td>
-              <td class="px-3 py-3 sm:px-4">{pro === '✓' ? <span aria-label="есть" class="text-brand">✓</span> : pro}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div id="plan-note" class="plan-thanks" role="status" aria-live="polite" hidden>
+      <p class="font-semibold text-foreground">Сейчас Pro бесплатно</p>
+      <p class="mt-1">До версии 1.0 все функции Pro открыты всем. Скачайте Lumen — платить ничего не нужно.</p>
+      <a href={SITE.download} data-goal="download_click" class={cn(buttonVariants({ size: 'pill-sm' }), 'mt-4')}>Скачать для macOS</a>
     </div>
   </section>
 
-  <!-- FAQ: native disclosure, so every answer is in the page and readable without JavaScript. -->
-  <section id="faq" class="section mt-28 sm:mt-36">
-    <div class="mx-auto max-w-3xl">
-      <h2 class="text-center text-3xl font-bold sm:text-5xl">Вопросы и ответы</h2>
+  <!-- 7. FAQ: native disclosure, so every answer is in the page and readable without JavaScript. -->
+  <section id="faq" class="block section">
+    <div class="mx-auto max-w-3xl" data-reveal>
+      <h2 class="block-title text-center">Вопросы и ответы</h2>
       <div class="mt-10 divide-y divide-border border-y border-border">
         {faq.map((item) => (
           <details class="faq group" open>
@@ -276,24 +206,148 @@ const faq = [
           </details>
         ))}
       </div>
-      <!-- Without JavaScript every answer stays open and readable; with it the list folds into an accordion. -->
+      <!-- Without JavaScript every answer stays open; with it the list folds into an accordion. -->
       <script is:inline>document.querySelectorAll('details.faq').forEach((item) => { item.open = false; });</script>
     </div>
   </section>
 
-  <!-- Final call -->
-  <section class="section mt-28 sm:mt-36">
-    <div class="glass relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] px-6 py-14 text-center sm:px-12">
-      <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_50%_0%,var(--glow),transparent)]"></div>
-      <Lumik id="final-lumik" size={64} sleepy class="mx-auto" />
-      <h2 class="mt-5 text-3xl font-bold sm:text-4xl">Люмик уже ждёт в&nbsp;чёлке</h2>
-      <p class="mx-auto mt-3 max-w-xl text-muted-foreground">macOS 26 Tahoe и новее, Apple Silicon и Intel. 14 дней Pro бесплатно, дальше — бесплатная версия без срока или Pro.</p>
-      <a href={SITE.download} data-goal="download_click" class={cn(buttonVariants({ size: 'pill' }), 'mt-8 px-8 shadow-[0_10px_30px_-10px_var(--glow)]')}>Скачать Lumen</a>
-      <p class="mt-3 text-sm text-muted-foreground"><a class="underline underline-offset-4 hover:text-foreground" href="/install">Как открыть при первом запуске</a></p>
+  <!-- 8. Final call -->
+  <section class="block section text-center">
+    <div data-reveal>
+      <Lumik id="final-lumik" size={72} class="lumik-float mx-auto drop-shadow-[0_10px_24px_var(--glow)]" />
+      <h2 class="block-title mt-6">Люмик уже ждёт в&nbsp;чёлке</h2>
+      <p class="lead mx-auto mt-4 max-w-xl">macOS 26 Tahoe и новее, Apple Silicon и Intel. До версии 1.0 — всё бесплатно.</p>
+      <a href={SITE.download} data-goal="download_click" class={cn(download, 'mt-9')}>Скачать для macOS</a>
+      <p class="mt-4 text-sm text-muted-foreground"><a class="underline underline-offset-4 hover:text-foreground" href="/install">Как открыть при первом запуске</a></p>
     </div>
   </section>
 </Base>
 
+<script>
+  import Lenis from 'lenis';
+  import { startFireflies } from '../lib/fireflies';
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Payments open with 1.0; until then a plan only shows that Pro is free and records which plan was wanted.
+  function trackInterest(plan: string) {
+    // TODO: POST /v1/interest
+    void plan;
+  }
+  const note = document.getElementById('plan-note');
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-plan]')) {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('[data-plan]').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      if (note) note.hidden = false;
+      trackInterest(button.dataset.plan ?? '');
+    });
+  }
+
+  // Blocks rise in once, as they come into view.
+  (window as { lumenReveal?: boolean }).lumenReveal = true;
+  if (document.documentElement.classList.contains('reveal-on')) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('in');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('[data-reveal]').forEach((item) => observer.observe(item));
+  }
+
+  // Smooth scroll, the hero video and the moving background only for those who have not asked for less motion.
+  if (!reduce) new Lenis({ autoRaf: true, anchors: { offset: -72 } });
+
+  const video = document.querySelector<HTMLVideoElement>('video[data-src]');
+  const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (video && !reduce && !saveData) {
+    if (matchMedia('(min-width: 768px)').matches) video.preload = 'auto';
+    video.addEventListener('playing', () => video.classList.add('on'), { once: true });
+    video.src = video.dataset.src ?? '';
+    video.play().catch(() => {});
+  }
+
+  const canvas = document.getElementById('fireflies');
+  if (canvas instanceof HTMLCanvasElement) {
+    const start = () => startFireflies(canvas, !reduce);
+    'requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300);
+  }
+</script>
+
 <style>
+  .backdrop {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(60% 45% at 50% 0%, var(--glow), transparent 70%),
+      radial-gradient(40% 35% at 85% 70%, rgb(255 138 31 / 0.07), transparent 70%),
+      radial-gradient(35% 30% at 10% 45%, rgb(255 138 31 / 0.06), transparent 70%);
+  }
+  .backdrop canvas { width: 100%; height: 100%; display: block; }
+
+  .hero { padding-top: clamp(3rem, 7vh, 6rem); }
+  .hero-title {
+    margin-inline: auto; max-width: 20ch; text-wrap: balance;
+    font-size: clamp(2rem, 5.6vw, 4.5rem); line-height: 1.06; font-weight: 700;
+  }
+  .lead { font-size: clamp(1.0625rem, 1.6vw, 1.3rem); line-height: 1.55; color: var(--muted-foreground); text-wrap: pretty; }
+  .hero-media { position: relative; margin-top: clamp(3rem, 7vh, 5rem); max-width: 72rem; }
+  .hero-lumik { position: absolute; z-index: 3; top: -2.75rem; right: clamp(1.5rem, 6vw, 5rem); }
+  .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
+  .hero-video:global(.on) { opacity: 1; }
+
+  .block { padding-block: clamp(6rem, 16vh, 11rem) 0; }
+  .block-head { margin-inline: auto; max-width: 46rem; text-align: center; }
+  .block-head .lead { margin-top: 1.25rem; }
+  .block-title { font-size: clamp(1.8rem, 4.4vw, 3.4rem); line-height: 1.1; font-weight: 700; text-wrap: balance; }
+  .keys { display: inline-flex; gap: 0.35rem; margin-bottom: 1.5rem; }
+  .split { display: grid; gap: 3rem; align-items: center; margin-top: 0; }
+  @media (min-width: 1024px) { .split { grid-template-columns: 1fr 1.15fr; gap: 4.5rem; } }
+  #lumik .split { align-items: start; }
+  @media (min-width: 1024px) { #lumik .split { grid-template-columns: 1fr 1fr; } }
+
+  .feature-grid { display: grid; gap: 2.25rem 2.5rem; margin-top: 3.5rem; }
+  @media (min-width: 640px) { .feature-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .feature-grid { grid-template-columns: repeat(3, 1fr); } }
+  .feature-grid li { display: flex; gap: 1rem; align-items: flex-start; }
+  .feature-grid svg { flex: none; margin-top: 0.1rem; color: var(--brand-text); }
+  .feature-title { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-sans); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; }
+  .feature-grid p { margin-top: 0.25rem; font-size: 0.9375rem; line-height: 1.55; color: var(--muted-foreground); }
+  .pro { border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-size: 0.75rem; font-weight: 600; padding: 0.1rem 0.5rem; }
+
+  .free-badge {
+    display: inline-block; margin-bottom: 1.5rem; padding: 0.45rem 1rem; border-radius: 999px;
+    border: 1px solid rgb(255 138 31 / 0.45); background: var(--accent); color: var(--accent-foreground); font-weight: 600; font-size: 0.9375rem;
+  }
+  .plans { display: grid; gap: 1rem; margin: 3rem auto 0; max-width: 56rem; }
+  @media (min-width: 768px) { .plans { grid-template-columns: repeat(3, 1fr); } }
+  .plan {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; text-align: left;
+    padding: 1.5rem; border-radius: 1.5rem; border: 1px solid var(--border); background: var(--card); cursor: pointer;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .plan:hover { border-color: rgb(255 138 31 / 0.5); transform: translateY(-2px); }
+  .plan:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  .plan[aria-pressed='true'] { border-color: var(--primary); box-shadow: 0 20px 60px -30px var(--glow); }
+  .plan-best { border-color: rgb(255 138 31 / 0.4); }
+  .plan-flag { position: absolute; top: 1.25rem; right: 1.25rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 0.75rem; font-weight: 600; padding: 0.15rem 0.6rem; }
+  .plan-name { font-weight: 600; }
+  .plan-price { font-family: var(--font-display); font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+  .plan-per { font-family: var(--font-sans); font-size: 1rem; font-weight: 400; color: var(--muted-foreground); margin-left: 0.15rem; }
+  .plan-note { font-size: 0.875rem; color: var(--muted-foreground); }
+  .plan-thanks {
+    margin: 1.5rem auto 0; max-width: 36rem; padding: 1.25rem 1.5rem; border-radius: 1.25rem; text-align: center;
+    border: 1px dashed var(--primary); background: var(--accent); color: var(--muted-foreground);
+  }
+
   .faq summary::-webkit-details-marker { display: none; }
+
+  :global(.reveal-on) [data-reveal] {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  :global(.reveal-on) [data-reveal]:global(.in) { opacity: 1; transform: none; }
+  .feature-grid li:nth-child(3n + 2) { transition-delay: 0.08s; }
+  .feature-grid li:nth-child(3n) { transition-delay: 0.16s; }
 </style>
