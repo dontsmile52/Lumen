@@ -7,8 +7,8 @@ const year = new Date().getFullYear();
     <div class="space-y-2">
       <p class="text-foreground"><span style="font-family: var(--font-display)" class="font-semibold">Lumen</span> by Shusti</p>
       <p>Продавец: {SITE.seller}, самозанятый, ИНН {SITE.inn}</p>
-      <p>Поддержка: Telegram <a class="text-brand underline underline-offset-4" href={SITE.telegram}>{SITE.telegramName}</a></p>
-      <p>© {year} Lumen. macOS и Mac — товарные знаки Apple Inc.</p>
+      <p>Поддержка: <a class="text-brand underline underline-offset-4" href={`mailto:${SITE.email}`}>{SITE.email}</a>, Telegram <a class="text-brand underline underline-offset-4" href={SITE.telegram}>{SITE.telegramName}</a></p>
+      <p>© {year} Lumen. macOS и Mac - товарные знаки Apple Inc.</p>
     </div>
     <ul class="space-y-2 sm:justify-self-end">
       <li><a class="hover:text-foreground" href="/install">Как открыть Lumen при первом запуске</a></li>

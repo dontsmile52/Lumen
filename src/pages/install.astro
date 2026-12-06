@@ -12,8 +12,8 @@ const shot = (name: string) => (shots[`../assets/shots/install-${name}.png`] ?? 
 const sizes = '(min-width: 768px) 640px, 100vw';
 const link = 'text-brand underline underline-offset-4';
 ---
-<Base title="Как открыть Lumen при первом запуске — Lumen" description="Пошаговая инструкция для macOS 26 Tahoe: как установить и открыть Lumen и как выдать разрешение «Универсальный доступ».">
-  <Prose title="Как открыть Lumen при первом запуске" lead="Lumen подписан сертификатом Apple Developer ID и проверен Apple, поэтому открывается обычным двойным щелчком. macOS только один раз спросит, точно ли открыть программу из интернета. Потом остаётся выдать одно разрешение — пара минут.">
+<Base title="Как открыть Lumen при первом запуске - Lumen" description="Пошаговая инструкция для macOS 26 Tahoe: как установить и открыть Lumen и как выдать разрешение «Универсальный доступ».">
+  <Prose title="Как открыть Lumen при первом запуске" lead="Lumen подписан сертификатом Apple Developer ID и проверен Apple, поэтому открывается обычным двойным щелчком. macOS только один раз спросит, точно ли открыть программу из интернета. Потом остаётся выдать одно разрешение - пара минут.">
     <nav aria-label="На этой странице" class="mb-10 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
       <a class={link} href="#open">1. Открыть Lumen</a>
       <a class={link} href="#accessibility">2. Выдать «Универсальный доступ»</a>
@@ -25,12 +25,12 @@ const link = 'text-brand underline underline-offset-4';
       <li class="install-step">
         <h3>Установите Lumen</h3>
         <p>Откройте скачанный файл <b>Lumen.dmg</b> и перетащите значок Lumen по стрелке на папку <b>Applications</b> («Программы») в том же окне. Нет файла? <a class={link} href={SITE.download} data-goal="download_click">Скачать Lumen</a>.</p>
-        <Shot src={shot('dmg')} alt="Окно Lumen.dmg: значок Lumen, стрелка и папка Applications" todo="install-dmg.png — окно Lumen.dmg версии 0.8.6: значок Lumen, стрелка к папке Applications, «created by SHUSTI» в углу" ratio="16 / 10" sizes={sizes} />
+        <Shot src={shot('dmg')} alt="Окно Lumen.dmg: значок Lumen, стрелка и папка Applications" todo="install-dmg.png - окно Lumen.dmg версии 0.8.6: значок Lumen, стрелка к папке Applications, «created by SHUSTI» в углу" ratio="16 / 10" sizes={sizes} />
       </li>
       <li class="install-step">
         <h3>Откройте Lumen</h3>
-        <p>Откройте папку «Программы» и дважды щёлкните Lumen. macOS спросит, действительно ли открыть программу, загруженную из интернета, — нажмите <b>«Открыть»</b>. Этот вопрос macOS задаёт один раз про любую программу не из App Store.</p>
-        <Shot src={shot('first-open')} alt="Окно macOS: «Lumen» — это программа, загруженная из интернета, с кнопкой «Открыть»" todo="install-first-open.png — вопрос macOS при первом запуске нотаризованного Lumen 0.8.6 с кнопками «Открыть» и «Отменить»" ratio="4 / 3" sizes={sizes} class="max-w-md" />
+        <p>Откройте папку «Программы» и дважды щёлкните Lumen. macOS спросит, действительно ли открыть программу, загруженную из интернета, - нажмите <b>«Открыть»</b>. Этот вопрос macOS задаёт один раз про любую программу не из App Store.</p>
+        <Shot src={shot('first-open')} alt="Окно macOS: «Lumen» - это программа, загруженная из интернета, с кнопкой «Открыть»" todo="install-first-open.png - вопрос macOS при первом запуске нотаризованного Lumen 0.8.6 с кнопками «Открыть» и «Отменить»" ratio="4 / 3" sizes={sizes} class="max-w-md" />
       </li>
       <li class="install-step">
         <h3>Lumen открыт</h3>
@@ -39,22 +39,22 @@ const link = 'text-brand underline underline-offset-4';
     </ol>
 
     <h2 id="accessibility" class="part">Выдать «Универсальный доступ»</h2>
-    <p class="mb-5 text-muted-foreground">Это разрешение нужно для одного: чтобы запись из истории буфера обмена по Enter сразу вставлялась туда, где вы печатаете. Lumen использует его только чтобы нажать ⌘V за вас. Без разрешения всё остальное работает, а запись просто копируется — нажмите ⌘V сами.</p>
+    <p class="mb-5 text-muted-foreground">Это разрешение нужно для одного: чтобы запись из истории буфера обмена по Enter сразу вставлялась туда, где вы печатаете. Lumen использует его только чтобы нажать ⌘V за вас. Без разрешения всё остальное работает, а запись просто копируется - нажмите ⌘V сами.</p>
     <ol class="grid gap-5 [counter-reset:step]">
       <li class="install-step">
         <h3>Вставьте что-нибудь из истории буфера</h3>
         <p>Нажмите <kbd class="kbd">⌘</kbd> <kbd class="kbd">⇧</kbd> <kbd class="kbd">V</kbd>, выберите запись и нажмите Enter. В первый раз Lumen объяснит, зачем ему разрешение, и предложит открыть нужный раздел Системных настроек.</p>
-        <Shot src={shot('ax-ask')} alt="Панель буфера обмена Lumen с просьбой выдать «Универсальный доступ»" todo="install-ax-ask.png — панель буфера Lumen с объяснением про «Универсальный доступ» при первой вставке (на тестовой истории буфера)" ratio="16 / 10" sizes={sizes} />
+        <Shot src={shot('ax-ask')} alt="Панель буфера обмена Lumen с просьбой выдать «Универсальный доступ»" todo="install-ax-ask.png - панель буфера Lumen с объяснением про «Универсальный доступ» при первой вставке (на тестовой истории буфера)" ratio="16 / 10" sizes={sizes} />
       </li>
       <li class="install-step">
         <h3>Включите Lumen в списке</h3>
         <p>Если раздел не открылся сам: <b>Системные настройки</b> → <b>Конфиденциальность и безопасность</b> → <b>Универсальный доступ</b>. Включите переключатель напротив Lumen и подтвердите паролем или Touch ID.</p>
-        <Shot src={shot('ax-list')} alt="Системные настройки, «Универсальный доступ»: Lumen в списке, переключатель включён" todo="install-ax-list.png — «Конфиденциальность и безопасность» → «Универсальный доступ», Lumen в списке с включённым переключателем; другие приложения в списке скрыть или размыть" ratio="16 / 10" sizes={sizes} />
+        <Shot src={shot('ax-list')} alt="Системные настройки, «Универсальный доступ»: Lumen в списке, переключатель включён" todo="install-ax-list.png - «Конфиденциальность и безопасность» → «Универсальный доступ», Lumen в списке с включённым переключателем; другие приложения в списке скрыть или размыть" ratio="16 / 10" sizes={sizes} />
         <p class="text-sm text-muted-foreground">Lumen нет в списке? Нажмите «+» под списком, выберите Lumen в папке «Программы» и нажмите «Открыть».</p>
       </li>
       <li class="install-step">
         <h3>Вернитесь в Lumen</h3>
-        <p>Снова нажмите <kbd class="kbd">⌘</kbd> <kbd class="kbd">⇧</kbd> <kbd class="kbd">V</kbd> и Enter на записи — теперь она вставится сама.</p>
+        <p>Снова нажмите <kbd class="kbd">⌘</kbd> <kbd class="kbd">⇧</kbd> <kbd class="kbd">V</kbd> и Enter на записи - теперь она вставится сама.</p>
       </li>
     </ol>
 
@@ -67,17 +67,17 @@ const link = 'text-brand underline underline-offset-4';
       <div class="py-5">
         <dt class="font-semibold">После обновления Lumen перестал вставлять по Enter</dt>
         <dd class="mt-1 text-muted-foreground">macOS может посчитать обновлённый Lumen другим приложением: в списке он включён, но разрешение не действует. Откройте «Универсальный доступ», выделите Lumen, удалите его кнопкой «−» и добавьте заново кнопкой «+». Lumen сам покажет эту подсказку, когда заметит, что разрешение пропало.</dd>
-        <dd class="mt-4"><Shot src={shot('ax-readd')} alt="Кнопки «+» и «−» под списком «Универсальный доступ»" todo="install-ax-readd.png — тот же список «Универсальный доступ», Lumen выделен, видны кнопки «+» и «−» под списком" ratio="16 / 10" sizes={sizes} /></dd>
+        <dd class="mt-4"><Shot src={shot('ax-readd')} alt="Кнопки «+» и «−» под списком «Универсальный доступ»" todo="install-ax-readd.png - тот же список «Универсальный доступ», Lumen выделен, видны кнопки «+» и «−» под списком" ratio="16 / 10" sizes={sizes} /></dd>
       </div>
       <div class="py-5">
         <dt class="font-semibold">Что-то ещё</dt>
-        <dd class="mt-1 text-muted-foreground">Напишите в Telegram <a class={link} href={SITE.telegram}>{SITE.telegramName}</a> — поможем.</dd>
+        <dd class="mt-1 text-muted-foreground">Напишите в Telegram <a class={link} href={SITE.telegram}>{SITE.telegramName}</a> - поможем.</dd>
       </div>
     </dl>
 
     <section class="mt-10 rounded-2xl border border-primary/40 bg-accent p-6">
       <h2 class="text-lg font-semibold" style="font-family: var(--font-sans)">Почему Lumen нет в App Store</h2>
-      <p class="mt-2 text-muted-foreground">Lumen работает поверх всех окон, понимает жесты трекпада и вставляет запись из буфера по Enter — приложениям из App Store так нельзя. Поэтому он скачивается с сайта, но подписан сертификатом Apple Developer ID и проверен Apple: macOS знает, кто его сделал, и что он не изменён.</p>
+      <p class="mt-2 text-muted-foreground">Lumen работает поверх всех окон, понимает жесты трекпада и вставляет запись из буфера по Enter - приложениям из App Store так нельзя. Поэтому он скачивается с сайта, но подписан сертификатом Apple Developer ID и проверен Apple: macOS знает, кто его сделал, и что он не изменён.</p>
     </section>
   </Prose>
 </Base>

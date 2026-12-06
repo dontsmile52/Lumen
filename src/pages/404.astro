@@ -13,17 +13,17 @@ const skip = new Set(['404', 'paid']);
 const pages = Object.entries(sources)
   .map(([file, source]) => {
     const name = file.slice(2, -'.astro'.length);
-    const title = source.match(/<Base[^>]*?\stitle="([^"]+)"/)?.[1]?.replace(/ — Lumen$/, '') ?? name;
+    const title = source.match(/<Base[^>]*?\stitle="([^"]+)"/)?.[1]?.replace(/ - Lumen$/, '') ?? name;
     const description = source.match(/<Base[^>]*?\sdescription="([^"]+)"/)?.[1] ?? '';
     return { name, href: name === 'index' ? '/' : `/${name}`, title, description };
   })
   .filter((page) => !skip.has(page.name))
   .sort((a, b) => (a.href === '/' ? -1 : b.href === '/' ? 1 : a.title.localeCompare(b.title, 'ru')));
 ---
-<Base title="Страница не найдена — Lumen" description="Такой страницы нет на сайте Lumen." noindex>
+<Base title="Страница не найдена - Lumen" description="Такой страницы нет на сайте Lumen." noindex>
   <div class="section max-w-3xl pt-12 pb-4 sm:pt-16">
     <h1 class="text-center text-3xl leading-tight font-bold sm:text-4xl">Такой страницы нет</h1>
-    <p class="mt-4 text-center text-lg text-muted-foreground">Люмик поискал везде — и&nbsp;уснул. Наверное, ссылка устарела.</p>
+    <p class="mt-4 text-center text-lg text-muted-foreground">Люмик поискал везде - и&nbsp;уснул. Наверное, ссылка устарела.</p>
 
     <div class="screen mt-10">
       <div class="notch" aria-hidden="true"><span class="seeker"><Lumik id="seeker-lumik" size={22} sleepy /></span></div>
