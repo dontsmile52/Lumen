@@ -8,6 +8,15 @@
     <description>Обновления Lumen</description>
     <language>ru</language>
     <item>
+      <title>Lumen 0.8.7</title>
+      <pubDate>Sun, 06 Dec 2026 16:00:59 +0000</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>0.8.7</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[]]></description>
+      <enclosure url="https://github.com/dontsmile52/Lumen/releases/download/v0.8.7/Lumen.dmg" type="application/octet-stream" sparkle:edSignature="eHi6CSxoYiL5bvp1zoAAx2iRCUWpdywHzE6SFCZg/IVb+K+PoYC6lCI01wvRfWoLGXfd2sL2nzK8Hpkd8TMiCA==" length="4812652"/>
+    </item>
+    <item>
       <title>Lumen 0.8.6</title>
       <pubDate>Tue, 01 Dec 2026 23:13:38 +0000</pubDate>
       <sparkle:version>5</sparkle:version>
